@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0
 
-First version: pick elements and areas in a running egui 0.35 app, local tickets with source lines and
-screenshots, a ticket list with pins, GitHub issues, and a webhook.
+First version, for egui 0.35:
+
+- Pick elements and areas in a running app, also in secondary windows and open menus.
+- Local tickets with source lines and screenshots, in a format that coding agents can work through.
+- A ticket list in the app, with pins on the elements.
+- Send a ticket to GitHub, to GitLab (gitlab.com or your own server) or as JSON to a webhook.

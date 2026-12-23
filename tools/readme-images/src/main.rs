@@ -6,7 +6,7 @@ mod app;
 use std::{path::Path, process::Command};
 
 use egui::{Event, Key, Modifiers, PointerButton, Pos2, pos2, vec2};
-use egui_clicket::{Config, Feedback};
+use egui_clicket::{Config, Feedback, GithubConfig, GitlabConfig};
 use egui_kittest::{Harness, kittest::Queryable};
 
 const FPS: usize = 20;
@@ -100,6 +100,19 @@ fn main() {
     let mut config = Config::new("Greenhouse", REPOSITORY);
     config.helper_files = vec!["examples/demo/widgets.rs".into()];
     config.output_dir = work.join("feedback");
+    // For their buttons in the ticket list. Nothing is sent.
+    config.github = Some(GithubConfig {
+        repo: "greenhouse/app".into(),
+        labels: Vec::new(),
+        method: Default::default(),
+    });
+    config.gitlab = Some(GitlabConfig {
+        project: "greenhouse/app".into(),
+        url: "https://gitlab.com".into(),
+        labels: Vec::new(),
+        method: Default::default(),
+        include_screenshot: false,
+    });
     let harness = Harness::builder()
         .with_size(vec2(860.0, 540.0))
         .with_pixels_per_point(SCALE)

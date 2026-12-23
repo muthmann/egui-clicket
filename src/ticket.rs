@@ -164,6 +164,29 @@ impl Ticket {
         if self.comment.trim() != self.headline() {
             let _ = writeln!(out, "{}\n", self.comment.trim());
         }
+        self.write_details(&mut out);
+        if let Some(dir) = dir {
+            let _ = writeln!(out, "\nTicket file: `{}`", dir.join(TICKET_FILE).display());
+            for (name, what) in [(ELEMENT_IMAGE, "element"), (WINDOW_IMAGE, "whole window")] {
+                let path = dir.join(name);
+                if path.exists() {
+                    let _ = writeln!(out, "Screenshot ({what}): `{}`", path.display());
+                }
+            }
+        }
+        out
+    }
+
+    /// Render for an issue, which has a title of its own. The ticket number is left
+    /// out, because GitHub and GitLab would link `#7` to their own issue 7.
+    pub(crate) fn to_issue_body(&self) -> String {
+        let mut out = format!("{}\n\n", self.comment.trim());
+        self.write_details(&mut out);
+        out
+    }
+
+    /// Elements, area and window.
+    fn write_details(&self, out: &mut String) {
         for (i, e) in self.elements.iter().enumerate() {
             let _ = writeln!(
                 out,
@@ -229,16 +252,6 @@ impl Ticket {
             self.app,
             self.app_version
         );
-        if let Some(dir) = dir {
-            let _ = writeln!(out, "\nTicket file: `{}`", dir.join(TICKET_FILE).display());
-            for (name, what) in [(ELEMENT_IMAGE, "element"), (WINDOW_IMAGE, "whole window")] {
-                let path = dir.join(name);
-                if path.exists() {
-                    let _ = writeln!(out, "Screenshot ({what}): `{}`", path.display());
-                }
-            }
-        }
-        out
     }
 }
 

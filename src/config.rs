@@ -33,6 +33,8 @@ pub struct Config {
     pub show_button: bool,
     /// Offer "GitHub" on each ticket.
     pub github: Option<GithubConfig>,
+    /// Offer "GitLab" on each ticket, on gitlab.com or your own server.
+    pub gitlab: Option<GitlabConfig>,
     /// Offer "Send to server" on each ticket (needs the `webhook` feature).
     pub webhook: Option<WebhookConfig>,
 }
@@ -59,6 +61,41 @@ pub enum GithubMethod {
     Browser,
     /// Create the issue directly with the installed, signed-in `gh` tool.
     Gh,
+}
+
+/// Where GitLab issues go.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GitlabConfig {
+    /// Full path with all groups, e.g. `group/subgroup/name`.
+    pub project: String,
+    /// Address of the server, for a GitLab of your own.
+    #[serde(default = "gitlab_com")]
+    pub url: String,
+    #[serde(default)]
+    pub labels: Vec<String>,
+    #[serde(default)]
+    pub method: GitlabMethod,
+    /// Also upload the picture of the element (not of the whole window). Only
+    /// [`GitlabMethod::Glab`] can do that; a pre-filled page cannot hold a file.
+    #[serde(default)]
+    pub include_screenshot: bool,
+}
+
+fn gitlab_com() -> String {
+    "https://gitlab.com".into()
+}
+
+/// How an issue is created.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum GitlabMethod {
+    /// Open a pre-filled "new issue" page. Needs no token, and you still
+    /// review the text before anyone else sees it.
+    #[default]
+    Browser,
+    /// Create the issue directly with the installed, signed-in `glab` tool.
+    Glab,
 }
 
 /// A server that accepts tickets as a JSON `POST`.
@@ -90,6 +127,7 @@ impl Default for Config {
                 .to_vec(),
             show_button: true,
             github: None,
+            gitlab: None,
             webhook: None,
         }
     }
@@ -153,6 +191,20 @@ mod tests {
         assert_eq!(config.github.unwrap().method, GithubMethod::Browser);
         assert!(!config.webhook.unwrap().include_screenshot);
         assert!(toml::from_str::<Config>("ouput_dir = \"x\"").is_err());
+    }
+
+    #[test]
+    fn gitlab_defaults_to_gitlab_com() {
+        let read = |text: &str| toml::from_str::<Config>(text).unwrap().gitlab.unwrap();
+        let gitlab = read("[gitlab]\nproject = \"me/x\"\n");
+        assert_eq!(gitlab.url, "https://gitlab.com");
+        assert_eq!(gitlab.method, GitlabMethod::Browser);
+        assert!(!gitlab.include_screenshot);
+        let gitlab = read(
+            "[gitlab]\nproject = \"a/b/c\"\nurl = \"https://git.x.test\"\nmethod = \"glab\"\n",
+        );
+        assert_eq!(gitlab.url, "https://git.x.test");
+        assert_eq!(gitlab.method, GitlabMethod::Glab);
     }
 
     #[test]
