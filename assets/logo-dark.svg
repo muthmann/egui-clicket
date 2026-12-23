@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 116" role="img" aria-label="Clicket">
+  <g transform="translate(6 24) rotate(-7 42 30)">
+    <path d="M10 0H74A10 10 0 0 1 84 10V21A9 9 0 0 0 84 39V50A10 10 0 0 1 74 60H10A10 10 0 0 1 0 50V39A9 9 0 0 0 0 21V10A10 10 0 0 1 10 0Z" fill="#FF5C35"/>
+    <path d="M20 21H50M20 35H38" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <path d="M0 0V34L8.6 26.4L14.4 39.2L21.4 36L15.7 23.6H27Z" transform="translate(60 56) scale(1.15)" fill="#F0F6FC" stroke="#0D1117" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
+  <path d="M157.7 54.9A19 19 0 1 0 157.7 83.1M179 28V88M199 50V88M248.7 54.9A19 19 0 1 0 248.7 83.1M270 28V88M295 50L271 73M280 65L297 88M311 69H349A19 19 0 1 0 342.7 84.1M369 36V77A11 11 0 0 0 380 88H384M359 50H384" fill="none" stroke="#F0F6FC" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="199" cy="33" r="6.5" fill="#FF5C35"/>
+</svg>

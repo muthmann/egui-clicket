@@ -1,0 +1,25 @@
+# Renders the pictures in the README from the demo app, without opening a window.
+#
+#   cargo run --release --manifest-path tools/readme-images/Cargo.toml
+#
+# Needs img2webp (from libwebp) for the animation. A workspace of its own, so that the crate does
+# not need a GPU renderer for its tests.
+[workspace]
+
+[package]
+name = "readme-images"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+eframe = { version = "0.35", default-features = false }
+egui = "0.35"
+egui-clicket = { path = "../.." }
+egui_kittest = { version = "0.35", features = ["eframe", "wgpu"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+# Keep what egui and Clicket need to find source lines.
+[profile.release]
+debug-assertions = true
+debug = "line-tables-only"

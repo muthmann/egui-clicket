@@ -1,0 +1,37 @@
+[package]
+name = "egui-clicket"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+license = "MIT"
+description = "Click any element of a running egui app, write a comment, and get a ticket that names the widget and its source line"
+keywords = ["egui", "feedback", "devtools", "inspector", "annotation"]
+categories = ["gui", "development-tools::debugging"]
+readme = "README.md"
+repository = "https://github.com/muthmann/egui-clicket"
+exclude = ["/.github", "/assets", "/tools"]
+
+[features]
+default = []
+# Send tickets as JSON to your own server.
+webhook = ["dep:ureq", "dep:base64"]
+
+[dependencies]
+backtrace = "0.3"
+base64 = { version = "0.22", optional = true }
+egui = "0.35"
+humantime = "2"
+image = { version = "0.25", default-features = false, features = ["png"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+ureq = { version = "3", default-features = false, features = ["rustls", "json"], optional = true }
+
+[dev-dependencies]
+# The version egui 0.35 uses on macOS and Windows.
+accesskit_consumer = "0.38"
+eframe = { version = "0.35", default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
+
+# PNG encoding is far too slow without optimisation.
+[profile.dev.package."*"]
+opt-level = 2
