@@ -16,7 +16,7 @@ use egui::{
 };
 
 use crate::{
-    config::{Config, GithubMethod},
+    config::{Config, GithubMethod, GitlabMethod},
     lock,
     picker::{Mode, Picker, Selection, widget_id},
     screenshot, send,
@@ -46,6 +46,7 @@ enum Action {
     CopyPrompt(Vec<(PathBuf, Ticket)>),
     SetStatus(PathBuf, Status),
     Github(PathBuf, Ticket),
+    Gitlab(PathBuf, Ticket),
     Webhook(PathBuf, Ticket),
 }
 
@@ -396,6 +397,20 @@ impl UiState {
                     }
                 }
             }
+            Action::Gitlab(dir, ticket) => {
+                let Some(gitlab) = self.config.gitlab.clone() else {
+                    return;
+                };
+                match gitlab.method {
+                    GitlabMethod::Browser => match send::gitlab_url(&gitlab, &ticket) {
+                        Ok(url) => ctx.open_url(egui::OpenUrl::new_tab(url)),
+                        Err(e) => self.notify(Err(e)),
+                    },
+                    GitlabMethod::Glab => self.send(ctx, dir, move |dir| {
+                        send::gitlab_cli("glab".as_ref(), &gitlab, &ticket, dir)
+                    }),
+                }
+            }
             Action::Webhook(dir, ticket) => {
                 let Some(webhook) = self.config.webhook.clone() else {
                     return;
@@ -710,6 +725,17 @@ fn ticket_row(
                         if ui.button(label).on_hover_text(&github.repo).clicked() {
                             let (dir, ticket) = pair();
                             actions.push(Action::Github(dir, ticket));
+                        }
+                    }
+                    if let Some(gitlab) = &config.gitlab {
+                        let label = match gitlab.method {
+                            GitlabMethod::Browser => "Open as GitLab issue",
+                            GitlabMethod::Glab => "Create GitLab issue",
+                        };
+                        let target = format!("{}\n{}", gitlab.project, gitlab.url);
+                        if ui.button(label).on_hover_text(target).clicked() {
+                            let (dir, ticket) = pair();
+                            actions.push(Action::Gitlab(dir, ticket));
                         }
                     }
                     if let Some(webhook) = &config.webhook

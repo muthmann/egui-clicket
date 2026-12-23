@@ -8,11 +8,11 @@ use std::{
 };
 
 use crate::{
-    config::{GithubConfig, WebhookConfig},
-    ticket::Ticket,
+    config::{GithubConfig, GitlabConfig, WebhookConfig},
+    ticket::{ELEMENT_IMAGE, Ticket, shorten},
 };
 
-/// Browsers and GitHub reject much longer addresses.
+/// Browsers, GitHub and GitLab reject much longer addresses.
 const MAX_URL: usize = 7500;
 
 fn title(ticket: &Ticket) -> String {
@@ -30,16 +30,22 @@ pub(crate) fn github_url(config: &GithubConfig, ticket: &Ticket) -> String {
         url += &format!("&labels={}", encode(&config.labels.join(",")));
     }
     url += "&body=";
-    let body = ticket.to_markdown(None);
+    append_text(url, &ticket.to_issue_body(), "")
+}
+
+/// Add as much of `text` as fits into an address, and all of `end`.
+fn append_text(mut url: String, text: &str, end: &str) -> String {
+    let end = encode(end);
     let shortened = encode("\n\n(shortened)");
-    for c in body.chars() {
+    for c in text.chars() {
         let next = encode(c.encode_utf8(&mut [0; 4]));
-        if url.len() + next.len() + shortened.len() > MAX_URL {
-            return url + &shortened;
+        if url.len() + next.len() + shortened.len() + end.len() > MAX_URL {
+            url += &shortened;
+            break;
         }
         url += &next;
     }
-    url
+    url + &end
 }
 
 /// Create the issue with the `gh` tool and return its address.
@@ -51,23 +57,131 @@ pub(crate) fn github_cli(config: &GithubConfig, ticket: &Ticket) -> Result<Strin
     for label in &config.labels {
         command.args(["--label", label]);
     }
+    run(command, &ticket.to_issue_body())
+}
+
+/// Address of a pre-filled "new issue" page.
+pub(crate) fn gitlab_url(config: &GitlabConfig, ticket: &Ticket) -> Result<String, String> {
+    let (server, _) = gitlab_server(config)?;
+    let url = format!(
+        "{server}/{}/-/issues/new?issue%5Btitle%5D={}&issue%5Bdescription%5D=",
+        config.project.trim_matches('/'),
+        encode(&title(ticket))
+    );
+    // The page has no parameter for label names, but GitLab runs this line on saving.
+    let labels: Vec<_> = config
+        .labels
+        .iter()
+        .map(|label| format!("~\"{}\"", label.replace('"', "")))
+        .collect();
+    let labels = if labels.is_empty() {
+        String::new()
+    } else {
+        format!("\n\n/label {}", labels.join(" "))
+    };
+    Ok(append_text(url, &gitlab_body(ticket), &labels))
+}
+
+/// Create the issue with the `glab` tool and return its address. `glab` knows the
+/// token, certificates and proxy of each server, so none of that is our business.
+pub(crate) fn gitlab_cli(
+    glab: &Path,
+    config: &GitlabConfig,
+    ticket: &Ticket,
+    dir: &Path,
+) -> Result<String, String> {
+    let (_, host) = gitlab_server(config)?;
+    let project = encode(config.project.trim_matches('/'));
+    let post = |endpoint: &str| {
+        let mut command = Command::new(glab);
+        // Not `--hostname`, which refuses a server with a port.
+        command
+            .env("GITLAB_HOST", host)
+            .args(["api", "--method", "POST"])
+            .arg(format!("projects/{project}/{endpoint}"));
+        command
+    };
+    let answer = |command: Command, input: &str, field: &str| {
+        let text = run(command, input)?;
+        serde_json::from_str::<serde_json::Value>(&text)
+            .ok()
+            .and_then(|v| v.get(field)?.as_str().map(str::to_owned))
+            .ok_or_else(|| format!("glab: unexpected answer: {}", shorten(&text, 200)))
+    };
+
+    let mut description = gitlab_body(ticket);
+    let picture = dir.join(ELEMENT_IMAGE);
+    if config.include_screenshot && picture.exists() {
+        let mut upload = post("uploads");
+        upload
+            .arg("--form")
+            .arg(format!("file=@{}", picture.display()));
+        description += &format!("\n{}\n", answer(upload, "", "markdown")?);
+    }
+    let mut create = post("issues");
+    create.args(["--header", "Content-Type: application/json", "--input", "-"]);
+    let issue = serde_json::json!({
+        "title": title(ticket),
+        "description": description,
+        "labels": config.labels.join(","),
+    });
+    answer(create, &issue.to_string(), "web_url")
+}
+
+/// The configured address without a final slash, and its host.
+fn gitlab_server(config: &GitlabConfig) -> Result<(&str, &str), String> {
+    let url = config.url.trim_end_matches('/');
+    url.strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))
+        .and_then(|rest| rest.split('/').next())
+        .filter(|host| !host.is_empty())
+        .map(|host| (url, host))
+        .ok_or_else(|| format!("{:?}: a GitLab address starts with https://", config.url))
+}
+
+/// GitLab runs lines like `/close` as commands. A comment is only ever text.
+fn gitlab_body(ticket: &Ticket) -> String {
+    let mut out = String::new();
+    for line in ticket.to_issue_body().lines() {
+        let text = line.trim_start();
+        if text.starts_with('/') {
+            out += &line[..line.len() - text.len()];
+            out.push('\\');
+            out += text;
+        } else {
+            out += line;
+        }
+        out.push('\n');
+    }
+    out
+}
+
+/// Run a command-line tool with `input` on its stdin and return what it prints.
+fn run(mut command: Command, input: &str) -> Result<String, String> {
+    let name = Path::new(command.get_program())
+        .file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned();
     let mut child = command
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .map_err(|e| format!("could not start gh: {e}"))?;
+        .map_err(|e| format!("could not start {name}: {e}"))?;
     if let Some(mut stdin) = child.stdin.take() {
         stdin
-            .write_all(ticket.to_markdown(None).as_bytes())
-            .map_err(|e| format!("gh: {e}"))?;
+            .write_all(input.as_bytes())
+            .map_err(|e| format!("{name}: {e}"))?;
     }
-    let output = child.wait_with_output().map_err(|e| format!("gh: {e}"))?;
+    let output = child
+        .wait_with_output()
+        .map_err(|e| format!("{name}: {e}"))?;
     if output.status.success() {
         Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned())
     } else {
         Err(format!(
-            "gh: {}",
+            "{name}: {}",
             String::from_utf8_lossy(&output.stderr).trim()
         ))
     }
@@ -87,7 +201,7 @@ pub(crate) fn webhook(
         "markdown": ticket.to_markdown(None),
     });
     if config.include_screenshot
-        && let Ok(png) = std::fs::read(dir.join(crate::ticket::ELEMENT_IMAGE))
+        && let Ok(png) = std::fs::read(dir.join(ELEMENT_IMAGE))
     {
         payload["element_png_base64"] =
             base64::engine::general_purpose::STANDARD.encode(png).into();
@@ -176,6 +290,105 @@ mod tests {
         ticket.comment = format!("x\n{}", "ä".repeat(20_000));
         let url = github_url(&config(), &ticket);
         assert!(url.len() <= MAX_URL && url.ends_with("%28shortened%29"));
+    }
+
+    fn gitlab() -> GitlabConfig {
+        GitlabConfig {
+            project: "group/sub/app".into(),
+            url: "https://git.example.test:8443/".into(),
+            labels: vec!["ui".into(), "needs triage".into()],
+            method: Default::default(),
+            include_screenshot: true,
+        }
+    }
+
+    #[test]
+    fn issues_do_not_link_to_a_foreign_ticket_number() {
+        let ticket = Ticket {
+            id: 7,
+            comment: "Too low".into(),
+            ..Default::default()
+        };
+        let body = ticket.to_issue_body();
+        assert!(body.starts_with("Too low\n") && !body.contains("#7"));
+        assert!(!github_url(&config(), &ticket).contains("%237"));
+    }
+
+    #[test]
+    fn gitlab_page_is_prefilled_and_keeps_its_labels() {
+        let mut ticket = Ticket {
+            kind: "Bug".into(),
+            comment: "Too low".into(),
+            ..Default::default()
+        };
+        let labels = encode("\n\n/label ~\"ui\" ~\"needs triage\"");
+        let url = gitlab_url(&gitlab(), &ticket).unwrap();
+        assert!(url.starts_with(
+            "https://git.example.test:8443/group/sub/app/-/issues/new?issue%5Btitle%5D=Bug%3A%20Too%20low&issue%5Bdescription%5D=Too%20low"
+        ));
+        assert!(url.ends_with(&labels));
+        ticket.comment = "ä".repeat(20_000);
+        let url = gitlab_url(&gitlab(), &ticket).unwrap();
+        assert!(url.len() <= MAX_URL && url.ends_with(&labels));
+
+        let mut config = gitlab();
+        config.url = "git.example.test".into();
+        assert!(gitlab_url(&config, &ticket).is_err());
+    }
+
+    #[test]
+    fn gitlab_never_runs_a_comment_as_a_command() {
+        let ticket = Ticket {
+            comment: "/close\n  /assign me\na/b".into(),
+            ..Default::default()
+        };
+        assert!(gitlab_body(&ticket).starts_with("\\/close\n  \\/assign me\na/b\n"));
+    }
+
+    /// A stand-in for `glab` that notes its calls and answers like GitLab does.
+    #[cfg(unix)]
+    #[test]
+    fn glab_uploads_the_picture_and_creates_the_issue() {
+        use std::os::unix::fs::PermissionsExt as _;
+
+        let dir = std::env::temp_dir().join(format!("egui-clicket-glab-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join(ELEMENT_IMAGE), "png").unwrap();
+        let glab = dir.join("glab");
+        std::fs::write(
+            &glab,
+            "#!/bin/sh\n\
+             cd \"$(dirname \"$0\")\"\n\
+             echo \"$GITLAB_HOST $*\" >> calls\n\
+             case \"$*\" in\n\
+             */uploads*) cat > /dev/null; echo '{\"markdown\":\"![element](/uploads/1/element.png)\"}';;\n\
+             *) cat > issue; echo '{\"web_url\":\"https://git.example.test/-/issues/3\"}';;\n\
+             esac\n",
+        )
+        .unwrap();
+        std::fs::set_permissions(&glab, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let ticket = Ticket {
+            kind: "Bug".into(),
+            comment: "Too low".into(),
+            ..Default::default()
+        };
+
+        let created = gitlab_cli(&glab, &gitlab(), &ticket, &dir);
+        let read = |name: &str| std::fs::read_to_string(dir.join(name)).unwrap();
+        let (calls, issue) = (read("calls"), read("issue"));
+        std::fs::remove_dir_all(&dir).unwrap();
+
+        assert_eq!(created.unwrap(), "https://git.example.test/-/issues/3");
+        let calls: Vec<_> = calls.lines().collect();
+        assert_eq!(calls.len(), 2);
+        let start = "git.example.test:8443 api --method POST projects/group%2Fsub%2Fapp/";
+        assert!(calls[0].starts_with(&format!("{start}uploads --form file=@")));
+        assert!(calls[1].starts_with(&format!("{start}issues ")));
+        let issue: serde_json::Value = serde_json::from_str(&issue).unwrap();
+        assert_eq!(issue["title"], "Bug: Too low");
+        assert_eq!(issue["labels"], "ui,needs triage");
+        let description = issue["description"].as_str().unwrap();
+        assert!(description.contains("![element](/uploads/1/element.png)"));
     }
 
     #[test]

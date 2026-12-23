@@ -9,7 +9,7 @@ keywords = ["egui", "feedback", "devtools", "inspector", "annotation"]
 categories = ["gui", "development-tools::debugging"]
 readme = "README.md"
 repository = "https://github.com/muthmann/egui-clicket"
-exclude = ["/.github", "/assets", "/tools"]
+exclude = ["/.github", "/assets", "/rust-toolchain.toml", "/tools"]
 
 [features]
 default = []

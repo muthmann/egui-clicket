@@ -1,15 +1,18 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/muthmann/egui-clicket/main/assets/logo-dark.svg">
   <img src="assets/logo-light.svg" alt="Clicket" width="320">
 </picture>
 
 **Click it. Ticket.**
 
 Point at anything in your running [egui](https://github.com/emilk/egui) app and say what is wrong.
-Clicket writes a ticket with the widget, a screenshot and the line of code that drew it.
+Clicket writes a ticket with the widget, a screenshot and the line of code that drew it,
+ready for you, your team on GitHub or GitLab, or your coding agent.
 
+[![crates.io](https://img.shields.io/crates/v/egui-clicket?color=FF5C35)](https://crates.io/crates/egui-clicket)
+[![docs.rs](https://img.shields.io/docsrs/egui-clicket)](https://docs.rs/egui-clicket)
 [![CI](https://github.com/muthmann/egui-clicket/actions/workflows/ci.yml/badge.svg)](https://github.com/muthmann/egui-clicket/actions/workflows/ci.yml)
 [![egui 0.35](https://img.shields.io/badge/egui-0.35-FF5C35)](https://github.com/emilk/egui)
 [![MIT license](https://img.shields.io/badge/license-MIT-FF5C35)](LICENSE)
@@ -40,7 +43,10 @@ Screenshot (element): `feedback/0001/element.png`
 - **Finds the right line.** Shared helpers are recognised, so you get the code that called
   `primary_button`, not the helper every button goes through.
 - **Safe to click.** While you pick, your app sees no clicks and no keys. Picking "Delete" deletes nothing.
-- **Local first.** Tickets are plain files next to your code. GitHub issues and your own server are optional.
+- **Local first.** Tickets are plain files next to your code. Nothing leaves your machine by itself.
+- **Fits your tracker.** One click turns a ticket into a GitHub or GitLab issue, also on
+  [your own GitLab server](#send-tickets-to-github-gitlab-or-your-own-server).
+- **Made for coding agents.** Say "work through the open tickets" and watch them turn to done in the running app.
 
 ## Try it
 
@@ -52,9 +58,8 @@ cargo run --example demo
 
 ## Add it to your app
 
-```toml
-[dependencies]
-egui-clicket = { git = "https://github.com/muthmann/egui-clicket" }
+```sh
+cargo add egui-clicket
 ```
 
 Two calls, one at startup and one per frame:
@@ -74,6 +79,35 @@ impl MyApp {
 
     fn ui(&mut self, ui: &mut egui::Ui) {
         self.feedback.show(ui.ctx()); // before your own UI
+        ui.label("Hello");
+    }
+}
+```
+
+Version 0.1 works with egui 0.35.
+
+### Keep it out of your releases
+
+The Feedback button is for you and your testers. To leave it out of release builds, install it only in
+debug builds:
+
+```rust,no_run
+use egui_clicket::{Config, Feedback};
+
+struct MyApp {
+    feedback: Option<Feedback>,
+}
+
+impl MyApp {
+    fn new(ctx: &egui::Context) -> Self {
+        let config = Config::new("my-app", env!("CARGO_MANIFEST_DIR"));
+        Self { feedback: cfg!(debug_assertions).then(|| Feedback::install(ctx, config)) }
+    }
+
+    fn ui(&mut self, ui: &mut egui::Ui) {
+        if let Some(feedback) = &self.feedback {
+            feedback.show(ui.ctx());
+        }
         ui.label("Hello");
     }
 }
@@ -126,31 +160,57 @@ kinds = ["Bug", "Wording", "Layout", "Idea"]
 show_button = true
 ```
 
-<details>
-<summary><b>Send tickets to GitHub or your own server</b></summary>
+## Send tickets to GitHub, GitLab or your own server
+
+Each target you configure adds a button to every ticket. It sends that one ticket, and only when you
+click it.
+
+| Target | How | Screenshot |
+|---|---|---|
+| **GitHub** | pre-filled page in the browser, or directly with [`gh`](https://cli.github.com) | no, GitHub has no public upload API |
+| **GitLab**, gitlab.com or self-managed | pre-filled page in the browser, or directly with [`glab`](https://docs.gitlab.com/cli/) | with `glab`, if you want |
+| **Any server** | JSON over HTTPS | if you want |
+
+The browser way needs no token, and you review the text before anyone else sees it.
+
+### GitHub
 
 ```toml
 [github]
 repo = "owner/name"
 labels = ["ui-feedback"]
-method = "browser"               # pre-filled page to review; "gh" creates the issue directly
+method = "browser"               # or "gh"
+```
 
+### GitLab
+
+```toml
+[gitlab]
+project = "group/subgroup/name"
+url = "https://gitlab.example.com"  # your own server; leave it out for gitlab.com
+labels = ["ui-feedback"]
+method = "glab"                  # or "browser", the default
+include_screenshot = true        # upload the picture of the element, only with "glab"
+```
+
+For `glab`, sign in once with `glab auth login --hostname gitlab.example.com`. It keeps the token and knows
+the certificates of your server, so Clicket never sees either.
+
+### Your own server
+
+```toml
 [webhook]                        # needs the `webhook` cargo feature
 url = "https://example.org/tickets"
 token_env = "FEEDBACK_TOKEN"     # name of the variable that holds a bearer token
 include_screenshot = false
 ```
 
-Nothing leaves the machine by itself. Each ticket gets a button that sends that one ticket.
-
-- GitHub issues contain no screenshots, since GitHub has no public upload API.
-- The server receives `{"ticket": …, "markdown": "…", "element_png_base64": "…"}` as a `POST` and may
-  answer with `{"url": "…"}`, which is stored in the ticket.
-
-</details>
+The server receives `{"ticket": …, "markdown": "…", "element_png_base64": "…"}` as a `POST` and may answer
+with `{"url": "…"}`, which is stored in the ticket.
 
 ## Limits
 
+- **Desktop only.** Tickets are files, so in a web app (`wasm32`) Clicket does nothing and stays invisible.
 - **Source lines need a debug build**, more precisely debug assertions and line tables. `cargo run` has
   both. For a fast build that keeps them, raise `opt-level` in the dev profile instead of using
   `--release`. Without them, everything else still works.
