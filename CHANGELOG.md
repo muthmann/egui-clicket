@@ -3,6 +3,7 @@
 ## 0.2.0
 
 - Works with egui 0.38 and needs Rust 1.95, like egui itself. Stay on 0.1 for egui 0.35.
+- Long messages no longer wrap after every word.
 
 ## 0.1.0
 

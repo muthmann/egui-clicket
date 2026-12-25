@@ -345,6 +345,8 @@ impl UiState {
             .anchor(Align2::CENTER_BOTTOM, vec2(0.0, -48.0))
             .interactable(false)
             .show(ctx, |ui| {
+                // An area lays out new text in the width of the one before.
+                ui.set_max_width(ctx.content_rect().width().min(480.0));
                 Frame::popup(ui.style()).show(ui, |ui| {
                     if toast.error {
                         ui.colored_label(ui.visuals().error_fg_color, &toast.text);
