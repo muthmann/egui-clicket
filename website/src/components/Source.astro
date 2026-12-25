@@ -1,0 +1,69 @@
+---
+/** Lines of a file in the repository, one of them marked. Read at build time. */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { repositoryDir, site } from "../site";
+
+interface Props {
+  file: string;
+  from: number;
+  to: number;
+  mark?: number;
+}
+
+const { file, from, to, mark } = Astro.props;
+const all = readFileSync(resolve(repositoryDir, file), "utf8").split("\n").slice(from - 1, to);
+const indent = Math.min(...all.filter((l) => l.trim()).map((l) => l.search(/\S/)));
+const lines = all.map((text, i) => ({ number: from + i, text: text.slice(indent) }));
+---
+
+<figure>
+  <figcaption>
+    <a href={`${site.repository}/blob/main/${file}#L${mark ?? from}`}>{file}</a>
+  </figcaption>
+  <pre tabindex="0"><code>{lines.map(({ number, text }) => <span class:list={["row", { mark: number === mark }]}><span class="number">{number}</span>{text}{"\n"}</span>)}</code></pre>
+  <slot />
+</figure>
+
+<style>
+  figure {
+    margin: 0;
+  }
+
+  figcaption {
+    margin-bottom: 8px;
+    font-size: 1rem;
+  }
+
+  pre {
+    padding: 14px 0;
+    border-radius: 8px;
+    background: var(--code);
+    font-size: 0.875rem;
+  }
+
+  code {
+    display: block;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .row {
+    display: block;
+    padding-right: 20px;
+  }
+
+  .number {
+    display: inline-block;
+    width: 3.6em;
+    padding-right: 1.2em;
+    color: var(--soft);
+    text-align: right;
+    user-select: none;
+  }
+
+  .mark {
+    background: rgb(255 92 53 / 0.16);
+    box-shadow: inset 4px 0 var(--pick);
+  }
+</style>

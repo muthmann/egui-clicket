@@ -1,0 +1,147 @@
+---
+import "@fontsource-variable/familjen-grotesk";
+import "@fontsource/commit-mono/400.css";
+import "../styles/global.css";
+import Logo from "../components/Logo.astro";
+import { site } from "../site";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Keep the page out of search engines. */
+  hidden?: boolean;
+  lang?: string;
+}
+
+const { title, description = site.description, hidden = false, lang = "en" } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name}: click-to-ticket feedback for egui apps`;
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+const nav = [
+  { href: "/docs/", label: "Docs", current: Astro.url.pathname.startsWith("/docs/") },
+  { href: "/changelog/", label: "Changelog", current: Astro.url.pathname === "/changelog/" },
+];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {hidden && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#a9d3e8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#123646" media="(prefers-color-scheme: dark)" />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <a class="home" href="/" aria-label={`${site.name}, home`}><Logo /></a>
+        <nav aria-label="Main">
+          {
+            nav.map(({ href, label, current }) => (
+              <a href={href} aria-current={current ? "page" : undefined}>
+                {label}
+              </a>
+            ))
+          }
+          <a href={site.repository}>GitHub</a>
+        </nav>
+      </div>
+    </header>
+    <main id="content"><slot /></main>
+    <footer>
+      <div class="wrap">
+        <p>
+          {site.name} is open source under the
+          <a href={`${site.repository}/blob/main/LICENSE`}>MIT license</a>.
+        </p>
+        <nav aria-label="Legal">
+          <a href={`${site.repository}/issues`}>Report a problem</a>
+          <a href="/impressum/">Impressum</a>
+          <a href="/privacy/">Privacy</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  header,
+  footer {
+    background: var(--stock);
+  }
+
+  .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 32px;
+  }
+
+  header .wrap {
+    padding-block: 14px;
+  }
+
+  .home {
+    margin-left: -2px;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px clamp(18px, 3vw, 32px);
+  }
+
+  nav a {
+    padding-block: 8px;
+    text-decoration: none;
+  }
+
+  nav a:hover,
+  nav a[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  main {
+    flex: 1;
+  }
+
+  footer {
+    font-size: 1rem;
+  }
+
+  @media (max-width: 480px) {
+    header :global(svg) {
+      width: 112px;
+    }
+
+    header .wrap {
+      flex-wrap: nowrap;
+      font-size: 1rem;
+    }
+
+    header nav {
+      gap: 14px;
+    }
+  }
+
+  footer .wrap {
+    padding-block: 28px;
+  }
+</style>

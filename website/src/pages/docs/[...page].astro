@@ -1,0 +1,119 @@
+---
+import { getCollection, render } from "astro:content";
+import Page from "../../layouts/Page.astro";
+import { apiDocsUrl, site } from "../../site";
+
+export async function getStaticPaths() {
+  const pages = (await getCollection("docs")).sort((a, b) => a.data.order - b.data.order);
+  const address = (id: string) => (id === "getting-started" ? undefined : id);
+  return pages.map((page, i) => ({
+    params: { page: address(page.id) },
+    props: {
+      page,
+      next: pages[i + 1],
+      menu: pages.map((p) => ({
+        title: p.data.title,
+        href: p.id === "getting-started" ? "/docs/" : `/docs/${p.id}/`,
+        current: p.id === page.id,
+      })),
+    },
+  }));
+}
+
+const { page, next, menu } = Astro.props;
+const { Content } = await render(page);
+---
+
+<Page title={page.data.title} description={page.data.description}>
+  <div class="wrap">
+    <nav aria-label="Documentation">
+      <ul>
+        {
+          menu.map(({ title, href, current }) => (
+            <li>
+              <a href={href} aria-current={current ? "page" : undefined}>
+                {title}
+              </a>
+            </li>
+          ))
+        }
+        <li><a href={apiDocsUrl}>API reference on docs.rs</a></li>
+      </ul>
+      <p>Version {site.version}, for egui {site.egui}</p>
+    </nav>
+    <article class="prose">
+      <h1>{page.data.title}</h1>
+      <Content />
+      {
+        next && (
+          <p class="next">
+            Next: <a href={`/docs/${next.id}/`}>{next.data.title}</a>
+          </p>
+        )
+      }
+    </article>
+  </div>
+</Page>
+
+<style>
+  .wrap {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 32px clamp(40px, 7vw, 100px);
+    align-items: start;
+    padding-block: clamp(32px, 5vw, 64px) 96px;
+  }
+
+  nav {
+    position: sticky;
+    top: 32px;
+    line-height: 1.35;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li a {
+    display: block;
+    padding: 7px 12px;
+    margin-left: -12px;
+    border-radius: 6px;
+    text-decoration: none;
+  }
+
+  li a:hover {
+    text-decoration: underline;
+  }
+
+  li a[aria-current] {
+    background: var(--stock);
+    font-weight: 600;
+  }
+
+  nav p {
+    margin-top: 20px;
+    color: var(--soft);
+    font-size: 1rem;
+  }
+
+  .next {
+    margin-top: 3em;
+    padding-top: 1.2em;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 860px) {
+    .wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    nav {
+      position: static;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+  }
+</style>

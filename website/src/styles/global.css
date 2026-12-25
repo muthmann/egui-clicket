@@ -1,0 +1,236 @@
+/*
+ * Orange marks what was picked, exactly as in the tool, and nothing else.
+ * Blue is the ticket stock the page is printed on.
+ */
+:root {
+  color-scheme: light dark;
+  --stock: light-dark(#a9d3e8, #123646);
+  --page: light-dark(#ffffff, #0c2029);
+  --paper: light-dark(#ffffff, #1a4152);
+  --ink: light-dark(#1f2328, #edf5f8);
+  --soft: light-dark(#4a5660, #a9c3ce);
+  --line: light-dark(#cfdbe1, #2b5162);
+  --code: light-dark(#eef5f8, #0f2a36);
+  --pick: #ff5c35;
+  --on-pick: #1f2328;
+  --done: light-dark(#1d7a45, #6fd39a);
+
+  --mono: "Commit Mono", ui-monospace, monospace;
+  --gutter: clamp(20px, 4vw, 40px);
+
+  --astro-code-foreground: var(--ink);
+  --astro-code-background: transparent;
+  --astro-code-token-keyword: light-dark(#8a3a78, #e3a6d3);
+  --astro-code-token-string: light-dark(#1d6b43, #8fd8ac);
+  --astro-code-token-string-expression: light-dark(#1d6b43, #8fd8ac);
+  --astro-code-token-function: light-dark(#0f5c86, #8accef);
+  --astro-code-token-constant: light-dark(#8f4a0c, #f0bd83);
+  --astro-code-token-parameter: var(--ink);
+  --astro-code-token-punctuation: var(--soft);
+  --astro-code-token-link: var(--ink);
+  --astro-code-token-comment: var(--soft);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: 24px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 1.125rem/1.55 "Familjen Grotesk Variable", system-ui, sans-serif;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+h3 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--mono);
+  font-size: 0.875em;
+  font-variant-ligatures: none;
+}
+
+pre {
+  margin: 0;
+  overflow-x: auto;
+  line-height: 1.65;
+  tab-size: 4;
+}
+
+pre code {
+  font-size: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+button,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.wrap {
+  width: min(100%, 1240px + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.button {
+  display: inline-block;
+  padding: 0.6em 1.1em;
+  border: 0;
+  border-radius: 7px;
+  background: var(--ink);
+  color: var(--page);
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: color-mix(in srgb, var(--ink) 85%, var(--stock));
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+}
+
+.skip:focus {
+  left: 12px;
+  top: 12px;
+  z-index: 1;
+  padding: 0.5em 1em;
+  background: var(--paper);
+}
+
+/* Text that came from Markdown. */
+.prose {
+  max-width: 44rem;
+}
+
+.prose > * + *,
+.prose > div > * + * {
+  margin-top: 1.1em;
+}
+
+.prose h1 {
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+}
+
+.prose > h2,
+.prose > div > h2 {
+  margin-top: 2em;
+  font-size: 1.75rem;
+}
+
+.prose > h3,
+.prose > div > h3 {
+  margin-top: 1.7em;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.3em;
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose :not(pre) > code {
+  padding: 0.12em 0.35em;
+  border-radius: 4px;
+  background: var(--code);
+}
+
+.prose pre {
+  padding: 18px 20px;
+  border-radius: 8px;
+  background: var(--code) !important;
+}
+
+.prose kbd {
+  padding: 0.1em 0.45em;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+}
+
+.prose blockquote {
+  margin-inline: 0;
+  padding: 16px 20px;
+  border-radius: 8px;
+  background: var(--stock);
+}
+
+.prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  line-height: 1.4;
+}
+
+.prose th,
+.prose td {
+  padding: 0.65em 1.2em 0.65em 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose img {
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px var(--line);
+}

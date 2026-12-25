@@ -1,0 +1,39 @@
+---
+/** Name and address of whoever runs the website. `PUBLISH=1` refuses to build without them. */
+import { operator } from "../site";
+
+const { name, address, email } = operator;
+---
+
+{
+  name && address && email ? (
+    <address>
+      {name}
+      {address.map((line) => (
+        <>
+          <br />
+          {line}
+        </>
+      ))}
+      <br />
+      <a href={`mailto:${email}`}>{email}</a>
+    </address>
+  ) : (
+    <p class="missing">
+      Vorschau: Name, Anschrift und E-Mail-Adresse fehlen noch. Ohne sie lässt sich die Seite nicht
+      veröffentlichen.
+    </p>
+  )
+}
+
+<style>
+  address {
+    font-style: normal;
+  }
+
+  .missing {
+    padding: 14px 18px;
+    border-radius: 8px;
+    background: var(--stock);
+  }
+</style>

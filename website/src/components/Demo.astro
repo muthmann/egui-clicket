@@ -1,0 +1,537 @@
+---
+/** The demo app as a picture whose elements can be picked, and the ticket that results. */
+import { getImage } from "astro:assets";
+import {
+  COMMENT,
+  EXAMPLE,
+  KINDS,
+  example,
+  helperSource,
+  mainSource,
+  picture,
+  scenes,
+  type Pick,
+  type SceneName,
+} from "../demo/scenes";
+
+const names: SceneName[] = ["wide", "narrow"];
+const first = example("wide");
+
+async function forPage(pick: Pick) {
+  const image = await getImage({ src: picture(pick.image), format: "webp", quality: 90 });
+  const main = mainSource(pick);
+  const helper = helperSource(pick);
+  return {
+    title: pick.title,
+    place: `${main.file}:${main.line}`,
+    code: main.code,
+    helper: helper ? `${helper.function}, ${helper.file}:${helper.line}` : "",
+    nearby: pick.ticket.elements[0].nearby.join(", "),
+    text: pick.text,
+    image: image.src,
+    // The pictures are taken at 2×.
+    width: pick.image_width / 2,
+    height: pick.image_height / 2,
+  };
+}
+
+const views = await Promise.all(
+  names.map(async (name) => {
+    const scene = scenes[name];
+    const image = await getImage({ src: picture(`${name}.png`), format: "webp", quality: 92 });
+    const percent = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`;
+    return {
+      name,
+      scene,
+      src: image.src,
+      spots: scene.elements.map((pick) => {
+        const { rect } = pick.ticket.elements[0];
+        return {
+          pick,
+          // The tag must stay inside the window.
+          end: rect.x > scene.width * 0.6,
+          below: rect.y < 24,
+          style: {
+            left: percent(rect.x, scene.width),
+            top: percent(rect.y, scene.height),
+            width: percent(rect.width, scene.width),
+            height: percent(rect.height, scene.height),
+          },
+        };
+      }),
+      picks: await Promise.all(scene.elements.map(forPage)),
+    };
+  }),
+);
+const shown = await forPage(first);
+const data = { comment: COMMENT, views: Object.fromEntries(views.map((v) => [v.name, v.picks])) };
+---
+
+<div class="demo" data-demo>
+  <div>
+    {
+      views.map(({ name, scene, src, spots }) => (
+        <div class:list={["view", name]} style={{ aspectRatio: `${scene.width} / ${scene.height}` }}>
+          <img
+            src={src}
+            width={scene.width}
+            height={scene.height}
+            alt="Greenhouse, a small egui app with a sidebar, three readings, a chart, a slider and two buttons. One button is misspelled “Save chagnes”."
+            loading={name === "wide" ? "eager" : "lazy"}
+          />
+          {spots.map(({ pick, end, below, style }, i) => (
+            <button
+              type="button"
+              class:list={["spot", { end, below }]}
+              style={style}
+              data-view={name}
+              data-index={i}
+              aria-label={`Pick ${pick.title}`}
+              aria-pressed={pick.title === first.title ? "true" : "false"}
+            >
+              <span class="tag" aria-hidden="true">
+                {pick.title}
+                <span class="place">
+                  {mainSource(pick).file}:{mainSource(pick).line}
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+      ))
+    }
+    <div class="caption"><slot /></div>
+  </div>
+
+  <form class="ticket" data-ticket aria-label="Ticket">
+    <div class="top">
+      <fieldset>
+        <legend>Kind</legend>
+        {
+          KINDS.map((kind) => (
+            <label>
+              <input type="radio" name="kind" value={kind} checked={kind === EXAMPLE.kind} />
+              <span>{kind}</span>
+            </label>
+          ))
+        }
+      </fieldset>
+      <textarea
+        id="demo-comment"
+        name="comment"
+        rows="2"
+        aria-label="Comment"
+        placeholder="What should change?">{EXAMPLE.comment}</textarea>
+    </div>
+    <div class="bottom">
+      <div class="shot">
+        <img
+          data-field="image"
+          src={shown.image}
+          width={shown.width}
+          height={shown.height}
+          alt="Screenshot of the picked element"
+        />
+      </div>
+      <dl aria-live="polite">
+        <div>
+          <dt>Element</dt>
+          <dd data-field="title">{shown.title}</dd>
+        </div>
+        <div>
+          <dt>Code</dt>
+          <dd>
+            <code data-field="place">{shown.place}</code>
+            <code class="line" data-field="code">{shown.code}</code>
+          </dd>
+        </div>
+        <div hidden={!shown.helper}>
+          <dt>Drawn by</dt>
+          <dd><code data-field="helper">{shown.helper}</code></dd>
+        </div>
+      </dl>
+      <button class="button" type="submit">Copy for agent</button>
+    </div>
+  </form>
+  <script is:inline type="application/json" data-picks set:html={JSON.stringify(data).replaceAll("<", "\\u003c")} />
+</div>
+
+<script>
+  interface Shown {
+    title: string;
+    place: string;
+    code: string;
+    helper: string;
+    text: string;
+    image: string;
+    width: number;
+    height: number;
+  }
+
+  const demo = document.querySelector<HTMLElement>("[data-demo]")!;
+  const form = demo.querySelector<HTMLFormElement>("[data-ticket]")!;
+  const comment = form.querySelector("textarea")!;
+  const submit = form.querySelector<HTMLButtonElement>("[type=submit]")!;
+  const spots = [...demo.querySelectorAll<HTMLButtonElement>(".spot")];
+  const data: { comment: string; views: Record<string, Shown[]> } = JSON.parse(
+    demo.querySelector("[data-picks]")!.textContent!,
+  );
+  const field = (name: string) => form.querySelector<HTMLElement>(`[data-field=${name}]`)!;
+
+  const pickOf = (spot: HTMLButtonElement) =>
+    data.views[spot.dataset.view!][Number(spot.dataset.index)];
+  // Both window sizes are in the page, only one is visible.
+  const visible = (spot: HTMLButtonElement) => spot.offsetParent !== null;
+  let current = pickOf(
+    spots.find((s) => s.ariaPressed === "true" && visible(s)) ?? spots[0],
+  );
+
+  function show(pick: Shown) {
+    current = pick;
+    for (const spot of spots) spot.ariaPressed = String(pickOf(spot).title === pick.title);
+    field("title").textContent = pick.title;
+    field("place").textContent = pick.place;
+    field("code").textContent = pick.code;
+    field("helper").textContent = pick.helper;
+    field("helper").closest("div")!.hidden = !pick.helper;
+    const image = field("image") as HTMLImageElement;
+    image.width = pick.width;
+    image.height = pick.height;
+    image.src = pick.image;
+  }
+
+  for (const spot of spots) {
+    spot.addEventListener("click", () => {
+      const pick = pickOf(spot);
+      if (pick.title !== current.title) comment.value = "";
+      show(pick);
+      ready();
+      // On a touch screen the keyboard would cover the ticket.
+      if (matchMedia("(hover: hover)").matches) comment.focus({ preventScroll: true });
+    });
+  }
+
+  /** The text that Clicket itself copies, with this comment and kind. */
+  function ticketText() {
+    const text = comment.value.trim();
+    const lines = text.split("\n");
+    const headline = lines[0].length > 80 ? `${lines[0].slice(0, 79)}…` : lines[0];
+    const kind = new FormData(form).get("kind");
+    const body = text === headline ? "" : `\n\n${text}`;
+    return current.text.replace(
+      `Bug: ${data.comment}`,
+      () => `${kind}: ${headline}${body}`,
+    );
+  }
+
+  let reset: number | undefined;
+  function ready() {
+    clearTimeout(reset);
+    submit.textContent = "Copy for agent";
+  }
+  function answer(text: string) {
+    ready();
+    submit.textContent = text;
+    reset = window.setTimeout(ready, 2500);
+  }
+
+  comment.addEventListener("input", ready);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!comment.value.trim()) {
+      answer("Write a comment first");
+      comment.focus();
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(ticketText());
+      answer("Copied");
+    } catch {
+      answer("Your browser blocked copying");
+    }
+  });
+</script>
+
+<style>
+  .demo {
+    display: grid;
+    grid-template-columns: minmax(0, 860fr) minmax(0, 400fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .view {
+    position: relative;
+    border-radius: 10px;
+    background: #f3f6f2;
+    box-shadow:
+      0 0 0 1px rgb(18 54 70 / 0.22),
+      0 24px 48px -20px rgb(18 54 70 / 0.45);
+  }
+
+  .view img {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+  }
+
+  .narrow {
+    display: none;
+  }
+
+  .spot {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    background: none;
+    cursor: crosshair;
+  }
+
+  .spot:hover,
+  .spot:focus-visible,
+  .spot[aria-pressed="true"] {
+    outline: 2px solid var(--pick);
+    outline-offset: 0;
+    background: rgb(255 92 53 / 0.12);
+  }
+
+  .tag {
+    position: absolute;
+    z-index: 1;
+    bottom: calc(100% + 5px);
+    left: -2px;
+    display: none;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: var(--pick);
+    color: var(--on-pick);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .place {
+    margin-left: 0.8em;
+    font-weight: 400;
+  }
+
+  .end .tag {
+    right: -2px;
+    left: auto;
+  }
+
+  .below .tag {
+    top: calc(100% + 5px);
+    bottom: auto;
+  }
+
+  .spot[aria-pressed="true"] .tag,
+  .spot:hover .tag,
+  .spot:focus-visible .tag {
+    display: block;
+  }
+
+  .spot:hover,
+  .spot:focus-visible {
+    z-index: 2;
+  }
+
+  /* While something else is pointed at, the picked element keeps its outline only. */
+  .view:has(.spot:hover) .spot[aria-pressed="true"]:not(:hover) .tag {
+    display: none;
+  }
+
+  /* The notches of the logo, on the line where the ticket tears. */
+  .ticket {
+    --notch: 11px;
+    display: grid;
+    grid-template-rows: auto auto;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+
+  .top,
+  .bottom {
+    padding: 18px 24px;
+    background: var(--paper);
+    border-radius: 10px;
+  }
+
+  .top {
+    -webkit-mask: radial-gradient(circle var(--notch) at 0 100%, #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 100%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+    mask: radial-gradient(circle var(--notch) at 0 100%, #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 100%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+  }
+
+  .bottom {
+    position: relative;
+    -webkit-mask: radial-gradient(circle var(--notch) at 0 0, #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 0, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+    mask: radial-gradient(circle var(--notch) at 0 0, #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 0, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+  }
+
+  .bottom::before {
+    content: "";
+    position: absolute;
+    inset: 0 20px auto;
+    border-top: 2px dashed var(--line);
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0 0 14px -10px;
+    padding: 0;
+    border: 0;
+    font-size: 1rem;
+  }
+
+  legend {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  label {
+    cursor: pointer;
+  }
+
+  label input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  label span {
+    display: block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: var(--soft);
+  }
+
+  label:hover span {
+    color: var(--ink);
+  }
+
+  label input:checked + span {
+    background: var(--code);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  label input:focus-visible + span {
+    outline: 3px solid var(--ink);
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    background: none;
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    resize: none;
+  }
+
+  textarea::placeholder {
+    color: var(--soft);
+    opacity: 1;
+  }
+
+  textarea:focus-visible {
+    outline-offset: 6px;
+  }
+
+  .caption {
+    max-width: 40rem;
+    margin-top: 28px;
+  }
+
+  .shot {
+    display: flex;
+    align-items: center;
+    height: 112px;
+  }
+
+  .shot img {
+    width: auto;
+    max-height: 112px;
+    border-radius: 4px;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  dl {
+    display: grid;
+    gap: 10px;
+    min-height: 9.9em;
+    margin: 14px 0 16px;
+    font-size: 1rem;
+    align-content: start;
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: 5em minmax(0, 1fr);
+  }
+
+  dl div[hidden] {
+    display: none;
+  }
+
+  dt {
+    color: var(--soft);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  dd code {
+    display: block;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .line {
+    color: var(--soft);
+  }
+
+  .button {
+    width: 100%;
+  }
+
+  @media (max-width: 1000px) {
+    .demo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    dl {
+      min-height: 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .wide {
+      display: none;
+    }
+
+    .narrow {
+      display: block;
+    }
+
+    .tag {
+      font-size: 0.8125rem;
+    }
+
+    .place {
+      display: none;
+    }
+  }
+</style>

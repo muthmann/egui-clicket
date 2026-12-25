@@ -1,0 +1,75 @@
+---
+import Operator from "../components/Operator.astro";
+import Text from "../layouts/Text.astro";
+import { operator, site } from "../site";
+
+const host = operator.host;
+---
+
+<Text title="Privacy" description={`What the ${site.name} website and library do with data.`}>
+  <h1>Privacy</h1>
+  <p><a href="#deutsch">Deutsche Fassung</a></p>
+
+  <h2>The library</h2>
+  <p>
+    {site.name} saves tickets as files on your own computer. It sends nothing by itself. When you
+    send a ticket to GitHub, GitLab or a server, that service's privacy policy applies.
+  </p>
+
+  <h2>This website</h2>
+  <p>
+    There are no cookies, no analytics and no content from other companies' servers. Fonts and
+    pictures come from this website. What you type into the demo on the start page stays in your
+    browser.
+  </p>
+  <p>
+    When you open a page, the company that hosts this website{host ? `, ${host},` : ""} processes your
+    IP address, the time, the address of the page and what your browser says about itself. This is
+    needed to deliver the page and to keep the service secure. The legal basis is our legitimate
+    interest in a working website (Art. 6(1)(f) GDPR). The host processes this data on our behalf.
+  </p>
+  <p>If you write to us, we use your message and address only to answer you.</p>
+
+  <h2>Your rights</h2>
+  <p>
+    You can ask us which data we hold about you, have it corrected, deleted or restricted, receive
+    a copy, and object to its use. You can also complain to a data protection authority.
+  </p>
+
+  <h2>Who is responsible</h2>
+  <Operator />
+
+  <div lang="de" id="deutsch">
+    <h2>Datenschutzerklärung</h2>
+    <h3>Die Bibliothek</h3>
+    <p>
+      {site.name} speichert Tickets als Dateien auf deinem eigenen Rechner und sendet von sich aus nichts.
+      Schickst du ein Ticket an GitHub, GitLab oder einen Server, gilt die Datenschutzerklärung des jeweiligen
+      Dienstes.
+    </p>
+    <h3>Diese Webseite</h3>
+    <p>
+      Es gibt keine Cookies, keine Auswertung von Besuchen und keine Inhalte von Servern Dritter.
+      Schriften und Bilder liegen auf dieser Webseite. Was du in die Demo auf der Startseite
+      schreibst, bleibt in deinem Browser.
+    </p>
+    <p>
+      Beim Aufruf einer Seite verarbeitet der Hoster dieser Webseite{host ? `, ${host},` : ""} deine IP-Adresse,
+      den Zeitpunkt, die Adresse der Seite und die Angaben deines Browsers über sich selbst. Das ist nötig,
+      um die Seite auszuliefern und den Dienst sicher zu betreiben. Rechtsgrundlage ist unser berechtigtes
+      Interesse an einer funktionierenden Webseite (Art. 6 Abs. 1 lit. f DSGVO). Der Hoster verarbeitet
+      diese Daten in unserem Auftrag.
+    </p>
+    <p>
+      Schreibst du uns, verwenden wir deine Nachricht und deine Adresse nur, um dir zu antworten.
+    </p>
+    <h3>Deine Rechte</h3>
+    <p>
+      Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und
+      Datenübertragbarkeit sowie das Recht, der Verarbeitung zu widersprechen (Art. 15 bis 21
+      DSGVO). Du kannst dich außerdem bei einer Datenschutzaufsichtsbehörde beschweren (Art. 77
+      DSGVO).
+    </p>
+    <p>Verantwortlich ist die oben genannte Person.</p>
+  </div>
+</Text>
