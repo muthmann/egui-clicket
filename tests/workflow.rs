@@ -21,7 +21,7 @@ use egui_clicket::{
 };
 
 const SIZE: egui::Vec2 = vec2(800.0, 600.0);
-const FEEDBACK_BUTTON: Pos2 = pos2(720.0, 545.0);
+const FEEDBACK_BUTTON: Pos2 = pos2(680.0, 543.0);
 
 fn save_button(ui: &mut egui::Ui) -> egui::Response {
     ui.button("Save")
@@ -34,10 +34,9 @@ struct Harness {
     time: f64,
     /// Whether the fake backend answers screenshot requests.
     screenshots: bool,
-    reply: Vec<Event>,
+    unanswered: Option<egui::ScreenshotCallback>,
     clicked: u32,
     keys: u32,
-    host_screenshots: u32,
     save_rect: Rect,
     name_rect: Rect,
     copied: Option<String>,
@@ -62,10 +61,9 @@ impl Harness {
             dir,
             time: 0.0,
             screenshots: true,
-            reply: Vec::new(),
+            unanswered: None,
             clicked: 0,
             keys: 0,
-            host_screenshots: 0,
             save_rect: Rect::NOTHING,
             name_rect: Rect::NOTHING,
             copied: None,
@@ -77,7 +75,6 @@ impl Harness {
 
     fn frame(&mut self, mut events: Vec<Event>) {
         self.time += 0.05;
-        events.append(&mut self.reply);
         let modifiers = events
             .iter()
             .find_map(|e| match e {
@@ -87,15 +84,15 @@ impl Harness {
                 _ => None,
             })
             .unwrap_or_default();
+        events.insert(0, Event::ModifiersChanged(modifiers));
         let input = RawInput {
             screen_rect: Some(Rect::from_min_size(Pos2::ZERO, SIZE)),
             time: Some(self.time),
-            modifiers,
             events,
             ..Default::default()
         };
         let (ctx, feedback) = (self.ctx.clone(), self.feedback.clone());
-        let output = ctx.run_ui(input, |ui| {
+        let mut output = ctx.run_ui(input, |ui| {
             feedback.show(ui.ctx());
             ui.heading("Settings");
             let save = save_button(ui);
@@ -109,10 +106,10 @@ impl Harness {
                         event,
                         Event::Key { pressed: true, .. } | Event::Text(_)
                     ));
-                    self.host_screenshots += u32::from(matches!(event, Event::Screenshot { .. }));
                 }
             });
         });
+        output.textures_delta.clear(); // nothing is painted here
         self.accessibility = output.platform_output.accesskit_update;
         for command in output.platform_output.commands {
             if let egui::OutputCommand::CopyText(text) = command {
@@ -120,17 +117,16 @@ impl Harness {
             }
         }
         for command in &output.viewport_output[&ViewportId::ROOT].commands {
-            if let ViewportCommand::Screenshot(user_data) = command
-                && self.screenshots
-            {
-                self.reply.push(Event::Screenshot {
-                    viewport_id: ViewportId::ROOT,
-                    user_data: user_data.clone(),
-                    image: Arc::new(egui::ColorImage::filled(
-                        [1600, 1200],
-                        egui::Color32::DARK_GRAY,
-                    )),
-                });
+            let ViewportCommand::Screenshot(callback) = command else {
+                continue;
+            };
+            if self.screenshots {
+                callback.clone().complete(Arc::new(egui::ColorImage::filled(
+                    [1600, 1200],
+                    egui::Color32::DARK_GRAY,
+                )));
+            } else {
+                self.unanswered = Some(callback.clone());
             }
         }
     }
@@ -226,7 +222,6 @@ fn a_click_becomes_a_ticket_and_never_reaches_the_app() {
 
     assert_eq!(h.clicked, 0, "the app must not see the click");
     assert_eq!(h.keys, 0, "the app must not see shortcut or typing");
-    assert_eq!(h.host_screenshots, 0, "the screenshot was ours");
 
     let (dir, ticket) = h.tickets().remove(0);
     assert_eq!((ticket.id, ticket.status), (1, Status::Open));
@@ -340,12 +335,35 @@ fn missing_screenshot_does_not_block_the_ticket() {
 #[test]
 fn screenshots_of_the_app_are_left_alone() {
     let mut h = Harness::new();
-    h.frame(vec![Event::Screenshot {
-        viewport_id: ViewportId::ROOT,
-        user_data: Default::default(),
-        image: Arc::new(egui::ColorImage::filled([1, 1], egui::Color32::BLACK)),
-    }]);
-    assert_eq!(h.host_screenshots, 1);
+    let taken = Arc::new(AtomicU32::new(0));
+    let counter = Arc::clone(&taken);
+    h.ctx.request_screenshot(move |_| {
+        counter.fetch_add(1, Ordering::Relaxed);
+    });
+    h.idle(2);
+    assert_eq!(taken.load(Ordering::Relaxed), 1);
+    assert!(h.tickets().is_empty());
+}
+
+/// An answer that comes after the timeout must not end up in the next ticket.
+#[test]
+fn late_screenshots_are_dropped() {
+    let mut h = Harness::new();
+    h.screenshots = false;
+    h.start();
+    let save = h.save_rect.center();
+    h.click(save, Modifiers::NONE);
+    h.idle(2);
+    std::thread::sleep(Duration::from_millis(2100));
+    h.idle(2);
+    let late = h.unanswered.take().expect("a screenshot was requested");
+    late.complete(Arc::new(egui::ColorImage::filled(
+        [1600, 1200],
+        egui::Color32::RED,
+    )));
+    h.comment("Too late");
+    let (dir, _) = h.tickets().remove(0);
+    assert!(!dir.join(ELEMENT_IMAGE).exists());
 }
 
 #[test]
@@ -378,13 +396,11 @@ fn picking_works_in_a_second_window() {
     let mut h = Harness::new();
     let child = ViewportId::from_hash_of("histogram");
     let mut time = 100.0;
-    let mut reply = Vec::new();
     let mut captured = false;
     let mut child_clicked = false;
     let mut button = Rect::NOTHING;
     let ctx = h.ctx.clone();
-    let mut frame = |mut events: Vec<Event>| {
-        events.append(&mut reply);
+    let mut frame = |events: Vec<Event>| {
         time += 0.05;
         let info = egui::ViewportInfo {
             title: Some("Histogram".into()),
@@ -400,20 +416,20 @@ fn picking_works_in_a_second_window() {
             events,
             ..Default::default()
         };
-        let output = ctx.run_ui(input, |ui| {
+        let mut output = ctx.run_ui(input, |ui| {
             let response = ui.button("Log scale");
             child_clicked |= response.clicked();
             button = response.rect;
         });
+        output.textures_delta.clear();
         for viewport in output.viewport_output.values() {
             for command in &viewport.commands {
-                if let ViewportCommand::Screenshot(data) = command {
+                if let ViewportCommand::Screenshot(callback) = command {
                     captured = true;
-                    reply.push(Event::Screenshot {
-                        viewport_id: child,
-                        user_data: data.clone(),
-                        image: Arc::new(egui::ColorImage::filled([300, 200], egui::Color32::BLACK)),
-                    });
+                    callback.clone().complete(Arc::new(egui::ColorImage::filled(
+                        [300, 200],
+                        egui::Color32::BLACK,
+                    )));
                 }
             }
         }

@@ -94,7 +94,7 @@ impl UiState {
         let mode = {
             let mut picker = lock(picker);
             picker.own_viewport = ctx.viewport_id();
-            picker.check_screenshot_timeout(ctx);
+            picker.check_screenshot(ctx);
             if picker.mode == Mode::Composing && self.draft.is_none() {
                 self.draft = Some(self.new_draft(ctx, &picker.selection));
             }
@@ -177,7 +177,7 @@ impl UiState {
             rects = vec![area];
         }
         let images = selection.screenshot.take().map(|shot| {
-            let scale = shot.size[0] as f32 / selection.window.width.max(1.0) as f32;
+            let scale = shot.resolution()[0] as f32 / selection.window.width.max(1.0) as f32;
             screenshot::render(&shot, scale, &rects)
         });
         let preview = images.as_ref().map(|(_, element)| {
@@ -212,7 +212,7 @@ impl UiState {
             .count();
         let window = ctx.viewport_rect();
         let mut toggle_panel = false;
-        let InnerResponse { response, .. } = Area::new(Id::new("egui_clicket_button"))
+        let InnerResponse { response, .. } = Area::new(Id::unique("egui_clicket_button"))
             .order(Order::Tooltip)
             .pivot(Align2::RIGHT_BOTTOM)
             .default_pos(window.right_bottom() - vec2(16.0, 40.0))
@@ -253,7 +253,7 @@ impl UiState {
         let loaded = &self.loaded;
         let config = &self.config;
         let window = Window::new("Feedback tickets")
-            .id(Id::new("egui_clicket_panel"))
+            .id(Id::unique("egui_clicket_panel"))
             .order(Order::Tooltip)
             .open(&mut open)
             .default_width(380.0)
@@ -340,7 +340,7 @@ impl UiState {
             return;
         };
         ctx.request_repaint_after(left);
-        Area::new(Id::new("egui_clicket_toast"))
+        Area::new(Id::unique("egui_clicket_toast"))
             .order(Order::Tooltip)
             .anchor(Align2::CENTER_BOTTOM, vec2(0.0, -48.0))
             .interactable(false)
@@ -525,7 +525,7 @@ fn dialog(
         });
     let window = Window::new("New feedback")
         // A new id per ticket, so each dialog opens next to its element.
-        .id(Id::new(("egui_clicket_dialog", draft.serial)))
+        .id(Id::unique(("egui_clicket_dialog", draft.serial)))
         .order(Order::Tooltip)
         .collapsible(false)
         .resizable(false)
@@ -556,7 +556,7 @@ fn dialog(
                     }
                 }
             });
-            let text_id = ui.id().with("comment");
+            let text_id = ui.scope_id().with("comment");
             let (mut save, mut next) = take_enter(ui, text_id);
             let text = egui::TextEdit::multiline(&mut draft.comment)
                 .id(text_id)
@@ -647,7 +647,7 @@ fn fill_empty_last_row(ctx: &Context, text_id: Id, galley: &egui::Galley) {
 
 /// Explains the controls. Clicks go through to what is below.
 fn hint(ctx: &Context) {
-    Area::new(Id::new("egui_clicket_hint"))
+    Area::new(Id::unique("egui_clicket_hint"))
         .order(Order::Tooltip)
         .anchor(Align2::CENTER_BOTTOM, vec2(0.0, -12.0))
         .interactable(false)

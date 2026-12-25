@@ -14,7 +14,7 @@ ready for you, your team on GitHub or GitLab, or your coding agent.
 [![crates.io](https://img.shields.io/crates/v/egui-clicket?color=FF5C35)](https://crates.io/crates/egui-clicket)
 [![docs.rs](https://img.shields.io/docsrs/egui-clicket)](https://docs.rs/egui-clicket)
 [![CI](https://github.com/muthmann/egui-clicket/actions/workflows/ci.yml/badge.svg)](https://github.com/muthmann/egui-clicket/actions/workflows/ci.yml)
-[![egui 0.35](https://img.shields.io/badge/egui-0.35-FF5C35)](https://github.com/emilk/egui)
+[![egui 0.38](https://img.shields.io/badge/egui-0.38-FF5C35)](https://github.com/emilk/egui)
 [![MIT license](https://img.shields.io/badge/license-MIT-FF5C35)](LICENSE)
 
 <img src="assets/demo.webp" alt="Picking a button with a typo, writing a comment, and the saved ticket pinned to the button" width="860">
@@ -84,7 +84,10 @@ impl MyApp {
 }
 ```
 
-Version 0.1 works with egui 0.35.
+| egui | egui-clicket |
+|---|---|
+| 0.38 | 0.2 |
+| 0.35 | 0.1 |
 
 ### Keep it out of your releases
 

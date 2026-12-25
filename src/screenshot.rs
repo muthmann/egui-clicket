@@ -10,9 +10,9 @@ const MARGIN: f32 = 48.0;
 
 /// The whole window and the part around `rects`, both with the rects outlined.
 pub(crate) fn render(shot: &ColorImage, scale: f32, rects: &[Rect]) -> (RgbaImage, RgbaImage) {
-    let [width, height] = shot.size.map(|v| v as u32);
+    let [width, height] = shot.resolution().map(|v| v as u32);
     let mut window = RgbaImage::from_fn(width, height, |x, y| {
-        let c: Color32 = shot.pixels[(y * width + x) as usize];
+        let c: Color32 = shot.pixels()[(y * width + x) as usize];
         Rgba(c.to_srgba_unmultiplied())
     });
     let thickness = (2.0 * scale).round().max(1.0) as i64;
