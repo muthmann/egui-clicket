@@ -6,7 +6,8 @@ import Demo from "../components/Demo.astro";
 import Source from "../components/Source.astro";
 import { example, helperSource, mainSource, picture } from "../demo/scenes";
 import Page from "../layouts/Page.astro";
-import { site } from "../site";
+import inbox from "../images/inbox.png";
+import { appUrls, site } from "../site";
 
 const button = example("wide");
 const caller = mainSource(button);
@@ -26,11 +27,6 @@ status = "done"
 kind = "Wording"
 comment = 'Typo: should be "Save changes"'
 note = "Fixed the label in app.rs."`;
-
-const hosted = `${site.repository}/issues/new?${new URLSearchParams({
-  title: "Hosted inbox: our team",
-  body: "What our app does:\n\nWho would report problems (testers, customers, colleagues):\n\nHow they report them today:\n",
-})}`;
 ---
 
 <Page>
@@ -108,6 +104,35 @@ const hosted = `${site.repository}/issues/new?${new URLSearchParams({
     </div>
   </section>
 
+  <section class="inbox">
+    <div class="wrap">
+      <div class="split">
+        <h2>Testers don't need your code, or an account</h2>
+        <div class="text">
+          <p>
+            Ship your app with a project key. Your testers pick an element, write a comment and send
+            the ticket. It arrives in your team's inbox with a picture and the source line.
+          </p>
+          <p>
+            The key can only add tickets, never read them. Coding agents see a ticket after somebody
+            in your team has released it.
+          </p>
+          <div class="start">
+            <a class="button" href={appUrls.signup}>Create an inbox</a>
+            <a href="/pricing/">See the plans</a>
+          </div>
+        </div>
+      </div>
+      <Image
+        class="shot"
+        src={inbox}
+        width={1240}
+        densities={[1, 2]}
+        alt="The inbox of a team. The list on the left holds four tickets, the open one shows the comment, a picture with the chart outlined in orange, the source line, the status and a field for the answer."
+      />
+    </div>
+  </section>
+
   <section class="wrap targets">
     <h2>Tickets stay with you until you send them</h2>
     <table>
@@ -119,6 +144,11 @@ const hosted = `${site.repository}/issues/new?${new URLSearchParams({
             <th>A folder in your project</th>
             <td>Always. Git ignores it, because screenshots show whatever was on screen.</td>
             <td>Yes</td>
+          </tr>
+          <tr>
+            <th>Your {site.name} inbox</th>
+            <td>From the app you ship to testers, when they press “Send to server”</td>
+            <td>Yes, the part around the element</td>
           </tr>
           <tr>
             <th>GitHub</th>
@@ -137,15 +167,6 @@ const hosted = `${site.repository}/issues/new?${new URLSearchParams({
           </tr>
         </tbody>
       </table>
-    <div class="hosted">
-      <h3>For testers who don't have your code</h3>
-      <p>
-        We are building a hosted inbox: your testers report from the app you ship them, without an
-        account, and your team reads the tickets in one place. It is not available yet. The library
-        stays free and works without it.
-      </p>
-      <a href={hosted}>Tell us how your team would use it</a>
-    </div>
   </section>
 
   <section class="setup">
@@ -307,6 +328,14 @@ const hosted = `${site.repository}/issues/new?${new URLSearchParams({
     font-size: 0.9375rem;
   }
 
+  .inbox {
+    background: var(--stock);
+  }
+
+  .inbox .shot {
+    margin-top: 56px;
+  }
+
   .targets h2 {
     max-width: 16ch;
     margin-bottom: 36px;
@@ -340,29 +369,6 @@ const hosted = `${site.repository}/issues/new?${new URLSearchParams({
   td:last-child {
     width: 27%;
     padding-right: 0;
-  }
-
-  .hosted {
-    display: grid;
-    grid-template-columns: 27% minmax(0, 1fr);
-    gap: 14px 0;
-    margin-top: 40px;
-  }
-
-  .hosted h3 {
-    padding-right: 24px;
-    font-size: 1.125rem;
-    font-weight: 600;
-    letter-spacing: 0;
-  }
-
-  .hosted p {
-    max-width: 40rem;
-  }
-
-  .hosted a {
-    grid-column: 2;
-    justify-self: start;
   }
 
   kbd {
@@ -422,14 +428,6 @@ const hosted = `${site.repository}/issues/new?${new URLSearchParams({
     td:last-child::before {
       content: "Screenshot: ";
       color: var(--soft);
-    }
-
-    .hosted {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .hosted a {
-      grid-column: 1;
     }
   }
 </style>

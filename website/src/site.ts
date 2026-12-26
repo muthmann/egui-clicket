@@ -27,6 +27,10 @@ export const site = {
   egui: typeof egui === "string" ? egui : egui.version,
 };
 
+const app = (process.env.APP_URL ?? "https://app.example.org").replace(/\/+$/, "");
+/** The inbox runs on an address of its own, which also handles accounts and payment. */
+export const appUrls = { login: `${app}/login`, signup: `${app}/signup` };
+
 /**
  * Who runs the website, for the legal pages. Read from the environment, so that a
  * private address does not end up in the history of a public repository.
@@ -38,6 +42,8 @@ export const operator = {
   email: process.env.OPERATOR_EMAIL,
   /** Company that serves the website, with its address. */
   host: process.env.WEBSITE_HOST,
+  /** Companies that run the inbox: server, database, e-mail. */
+  inboxHosts: process.env.INBOX_HOSTS,
 };
 
 export const crateUrl = `https://crates.io/crates/${site.crate}`;

@@ -15,6 +15,7 @@ npm run build    # into dist/
 | Name, tagline, description | `src/site.ts` |
 | Logo | `src/components/Logo.astro`, `public/favicon.svg` |
 | Start page | `src/pages/index.astro` |
+| Plans and prices | `src/plans.ts` |
 | Docs | `src/docs/*.md` |
 | Changelog | `CHANGELOG.md` of the crate |
 | Version and supported egui version | `Cargo.toml` of the crate |
@@ -37,12 +38,17 @@ The build that goes online needs these variables. `PUBLISH=1` makes the build fa
 | Variable | Example |
 |---|---|
 | `SITE_URL` | `https://example.org` |
+| `APP_URL` | `https://app.example.org`, where the inbox runs |
 | `OPERATOR_NAME` | Full name of the person who runs the site |
 | `OPERATOR_ADDRESS` | `Street 1\|12345 City\|Germany`, one line per part |
 | `OPERATOR_EMAIL` | Address that somebody reads |
 | `WEBSITE_HOST` | Name and address of the hosting company, for the privacy page |
+| `INBOX_HOSTS` | Companies that run the server, the database and the e-mails of the inbox |
 
-They appear on the public legal pages, but stay out of the history of this repository.
+It also fails while a price or limit in `src/plans.ts` is undecided, or `src/pages/terms.astro` is
+missing.
+
+The addresses and names appear on the public legal pages, but stay out of the history of this repository.
 
 ```sh
 PUBLISH=1 npm run build
