@@ -10,6 +10,7 @@ if (process.env.PUBLISH && undecided.length > 0) {
 const rows = [
   { label: "Tickets are kept", key: "place" },
   { label: "Projects", key: "projects" },
+  { label: "Tickets per project", key: "tickets" },
   { label: "Team members", key: "members" },
   { label: "Testers", key: "testers" },
   { label: "Kept for", key: "retention" },
@@ -40,6 +41,7 @@ const targets = { docs: "/docs/", signup: appUrls.signup };
               <h2>{plan.name}</h2>
               <p class="price" class:list={[{ open: !plan.price }]}>
                 {plan.price ?? "Not decided yet"}
+                {plan.priceNote && <small>{plan.priceNote}</small>}
               </p>
               <p>{plan.summary}</p>
             </div>
@@ -93,8 +95,12 @@ const targets = { docs: "/docs/", signup: appUrls.signup };
         <dt>Can we delete our data?</dt>
         <dd>
           Yes, at any time and at once: single tickets, a project, the team or your account. Closed
-          tickets also go away by themselves, after a time you set for each project.
+          tickets also go away by themselves, after 90 days or a time you set for each project.
         </dd>
+      </div>
+      <div>
+        <dt>Can we take our tickets with us?</dt>
+        <dd>Yes. You can export all tickets of a project as JSON. The pictures are not included.</dd>
       </div>
       <div>
         <dt>Does the library work without the inbox?</dt>
@@ -186,6 +192,13 @@ const targets = { docs: "/docs/", signup: appUrls.signup };
     font-weight: 650;
     line-height: 1.1;
     letter-spacing: -0.02em;
+  }
+
+  .price small {
+    display: inline-block;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0;
   }
 
   .price.open {
