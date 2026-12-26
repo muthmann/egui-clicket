@@ -99,7 +99,7 @@ pub enum GitlabMethod {
 }
 
 /// A server that accepts tickets as a JSON `POST`.
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct WebhookConfig {
     /// Must be `https://`, except on localhost.
@@ -108,9 +108,17 @@ pub struct WebhookConfig {
     /// itself never belongs in the config file.
     #[serde(default)]
     pub token_env: Option<String>,
+    /// The bearer token itself, for an app that runs on other people's machines. They
+    /// can find it in there, so it must allow nothing but sending tickets.
+    #[serde(skip)]
+    pub token: Option<String>,
     /// Also send the picture of the element (not of the whole window).
     #[serde(default)]
     pub include_screenshot: bool,
+    /// Send every ticket as soon as it is saved, and show the answers of the server
+    /// in the app. See [`Config::for_testers`].
+    #[serde(default)]
+    pub automatic: bool,
 }
 
 impl Default for Config {
@@ -140,6 +148,27 @@ impl Config {
             project_root: project_root.into(),
             ..Default::default()
         }
+    }
+
+    /// For an app you hand to testers: every ticket goes to your server right away, or
+    /// later if there is no connection, and your answers show up in their app.
+    ///
+    /// `key` is part of your app, so it must allow nothing but sending tickets. Tickets
+    /// are kept in the user's data directory instead of next to your code. Needs the
+    /// `webhook` feature.
+    pub fn for_testers(mut self, url: impl Into<String>, key: impl Into<String>) -> Self {
+        if let Some(dir) = user_data_dir() {
+            let app = self.app.replace(|c: char| !c.is_alphanumeric(), "-");
+            self.output_dir = dir.join("clicket").join(app);
+        }
+        self.webhook = Some(WebhookConfig {
+            url: url.into(),
+            token: Some(key.into()),
+            include_screenshot: true,
+            automatic: true,
+            ..Default::default()
+        });
+        self
     }
 
     /// Read a TOML file. A relative `project_root` starts at the file's directory.
@@ -177,6 +206,23 @@ impl Config {
     }
 }
 
+/// Where programs keep their data for one user.
+fn user_data_dir() -> Option<PathBuf> {
+    // An empty or relative value counts as not set.
+    let variable = |name| {
+        std::env::var_os(name)
+            .map(PathBuf::from)
+            .filter(|p| p.is_absolute())
+    };
+    if cfg!(windows) {
+        variable("LOCALAPPDATA")
+    } else if cfg!(target_os = "macos") {
+        Some(std::env::home_dir()?.join("Library/Application Support"))
+    } else {
+        variable("XDG_DATA_HOME").or_else(|| Some(std::env::home_dir()?.join(".local/share")))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -205,6 +251,19 @@ mod tests {
         );
         assert_eq!(gitlab.url, "https://git.x.test");
         assert_eq!(gitlab.method, GitlabMethod::Glab);
+    }
+
+    #[test]
+    fn testers_keep_tickets_in_their_own_directory() {
+        let config = Config::new("My app/2", "/code").for_testers("https://x.test", "pk");
+        let dir = config.ticket_dir();
+        assert!(dir.is_absolute() && !dir.starts_with("/code"), "{dir:?}");
+        assert!(dir.ends_with("clicket/My-app-2"), "{dir:?}");
+        let webhook = config.webhook.unwrap();
+        assert!(webhook.automatic && webhook.include_screenshot);
+        // The key is only ever set in code.
+        let text = "[webhook]\nurl = \"https://x.test\"\ntoken = \"pk\"\n";
+        assert!(toml::from_str::<Config>(text).is_err());
     }
 
     #[test]

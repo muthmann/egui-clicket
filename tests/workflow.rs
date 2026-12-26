@@ -45,6 +45,10 @@ struct Harness {
 
 impl Harness {
     fn new() -> Self {
+        Self::with(|config| config)
+    }
+
+    fn with(configure: impl FnOnce(Config) -> Config) -> Self {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let dir = std::env::temp_dir().join(format!(
             "egui-clicket-test-{}-{}",
@@ -52,7 +56,7 @@ impl Harness {
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
         let ctx = egui::Context::default();
-        let mut config = Config::new("test", env!("CARGO_MANIFEST_DIR"));
+        let mut config = configure(Config::new("test", env!("CARGO_MANIFEST_DIR")));
         config.output_dir = dir.clone();
         let feedback = Feedback::install(&ctx, config);
         let mut this = Self {
@@ -185,7 +189,10 @@ impl Harness {
     /// Where the element with this text is, from the last frame's accessibility tree.
     fn find(&self, label: &str) -> Pos2 {
         let update = self.accessibility.as_ref().expect("accessibility is on");
-        let node = update.nodes.iter().find(|(_, n)| n.label() == Some(label));
+        let node = update.nodes.iter().find(|(_, n)| {
+            // Plain text is a value, the caption of a button is a label.
+            n.label() == Some(label) || n.value() == Some(label)
+        });
         let bounds = node.and_then(|(_, n)| n.bounds()).expect(label);
         let center = |a: f64, b: f64| ((a + b) / 2.0) as f32;
         pos2(center(bounds.x0, bounds.x1), center(bounds.y0, bounds.y1))
@@ -545,4 +552,183 @@ fn choosing_a_kind_keeps_the_cursor_in_the_comment() {
     h.comment("long");
     let ticket = h.tickets().remove(0).1;
     assert_eq!((&*ticket.kind, &*ticket.comment), ("Wording", "Too long"));
+}
+
+/// A stand-in for the ticket server: notes every request, answers with what it is told.
+#[cfg(feature = "webhook")]
+struct FakeServer {
+    url: String,
+    /// Status code and body.
+    answer: Arc<std::sync::Mutex<(u16, String)>>,
+    /// Request line with the token, and the body.
+    requests: std::sync::mpsc::Receiver<(String, serde_json::Value)>,
+}
+
+#[cfg(feature = "webhook")]
+impl FakeServer {
+    fn start() -> Self {
+        use std::io::{BufRead as _, BufReader, Read as _, Write as _};
+
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let answer = Arc::new(std::sync::Mutex::new((503, String::new())));
+        let (sender, requests) = std::sync::mpsc::channel();
+        let answers = Arc::clone(&answer);
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let mut stream = stream.unwrap();
+                let mut reader = BufReader::new(stream.try_clone().unwrap());
+                let mut first = String::new();
+                reader.read_line(&mut first).unwrap();
+                let (mut token, mut length) = (String::new(), 0);
+                loop {
+                    let mut line = String::new();
+                    reader.read_line(&mut line).unwrap();
+                    match line.trim().split_once(": ") {
+                        Some((name, v)) if name.eq_ignore_ascii_case("authorization") => {
+                            token = v.to_owned();
+                        }
+                        Some((name, v)) if name.eq_ignore_ascii_case("content-length") => {
+                            length = v.parse().unwrap();
+                        }
+                        Some(_) => {}
+                        None => break,
+                    }
+                }
+                let mut body = vec![0; length];
+                reader.read_exact(&mut body).unwrap();
+                let (status, answer) = answers.lock().unwrap().clone();
+                write!(
+                    stream,
+                    "HTTP/1.1 {status} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{answer}",
+                    answer.len()
+                )
+                .unwrap();
+                let request = first.trim().trim_end_matches(" HTTP/1.1");
+                let body = serde_json::from_slice(&body).unwrap_or_default();
+                if sender.send((format!("{request} {token}"), body)).is_err() {
+                    break;
+                }
+            }
+        });
+        Self {
+            url,
+            answer,
+            requests,
+        }
+    }
+
+    fn answer(&self, status: u16, body: serde_json::Value) {
+        *self.answer.lock().unwrap() = (status, body.to_string());
+    }
+
+    fn next(&self) -> (String, serde_json::Value) {
+        self.requests
+            .recv_timeout(Duration::from_secs(20))
+            .expect("a request")
+    }
+}
+
+#[cfg(feature = "webhook")]
+#[test]
+fn a_tester_reports_offline_and_reads_the_answer_later() {
+    let server = FakeServer::start();
+    let url = format!("{}/tickets", server.url);
+    let mut h = Harness::with(|config| config.for_testers(&url, "pk_1"));
+    h.ctx.enable_accesskit();
+    h.idle(1);
+
+    h.start();
+    h.click(h.save_rect.center(), Modifiers::NONE);
+    h.idle(3);
+    h.find("Send this picture");
+    h.comment("Sits too low");
+
+    // The server is down. The ticket waits, and so does everything it needs.
+    let (request, first) = server.next();
+    assert_eq!(request, "POST /tickets Bearer pk_1");
+    assert_eq!(first["ticket"]["comment"], "Sits too low");
+    assert!(first["element_png_base64"].is_string());
+    let (dir, ticket) = h.tickets().remove(0);
+    assert_eq!(ticket.sent_to, Vec::<String>::new());
+    assert!(!dir.join(WINDOW_IMAGE).exists(), "nobody needs that one");
+
+    // Opening the list tries again, with the same id for the same ticket.
+    server.answer(
+        201,
+        serde_json::json!({
+            "url": "https://tracker.test/7",
+            "number": 7,
+            "status_url": format!("{}/state/7", server.url),
+            "receipt": "cr_1",
+        }),
+    );
+    h.idle(1);
+    h.click(h.find("1 open"), Modifiers::NONE);
+    let (request, second) = server.next();
+    assert_eq!(request, "POST /tickets Bearer pk_1");
+    assert!(second["client_id"].is_string());
+    assert_eq!(second["client_id"], first["client_id"]);
+    h.wait_for("sent ticket", || {
+        h.tickets()[0].1.sent_to == ["https://tracker.test/7"]
+    });
+
+    // From now on, the team decides what becomes of it.
+    server.answer(
+        200,
+        serde_json::json!({"status": "done", "note": "Moved it up"}),
+    );
+    h.click(h.find("1 open"), Modifiers::NONE); // close
+    h.click(h.find("1 open"), Modifiers::NONE); // and look again
+    let (request, _) = server.next();
+    assert_eq!(request, "GET /state/7 Bearer cr_1");
+    h.wait_for("answer", || h.tickets()[0].1.status == Status::Done);
+    assert_eq!(h.tickets()[0].1.note, "Moved it up");
+    let news = Instant::now();
+    loop {
+        h.idle(1);
+        let update = h.accessibility.as_ref().unwrap();
+        if update
+            .nodes
+            .iter()
+            .any(|(_, n)| n.label() == Some("1 new answer"))
+        {
+            break;
+        }
+        assert!(news.elapsed() < Duration::from_secs(20), "no news");
+    }
+    h.idle(10); // the row opens
+    h.find("Answer: Moved it up");
+
+    // Read is read.
+    h.click(h.find("1 new answer"), Modifiers::NONE);
+    h.idle(2);
+    h.find("0 open");
+    assert!(server.requests.try_recv().is_err(), "nothing else was sent");
+}
+
+#[cfg(feature = "webhook")]
+#[test]
+fn a_ticket_from_before_closing_the_app_is_sent_on_the_next_start() {
+    let server = FakeServer::start();
+    let url = format!("{}/tickets", server.url);
+    let mut h = Harness::with(|config| config.for_testers(&url, "pk_1"));
+    server.answer(507, serde_json::json!({"error": "This project is full."}));
+    h.start();
+    h.click(h.save_rect.center(), Modifiers::NONE);
+    h.comment("Sits too low");
+    let (_, first) = server.next();
+    let delivery = h.tickets()[0].0.join("delivery.toml");
+    h.wait_for("reason", || {
+        std::fs::read_to_string(&delivery).is_ok_and(|t| t.contains("This project is full."))
+    });
+
+    server.answer(201, serde_json::json!({}));
+    let mut config = Config::new("test", env!("CARGO_MANIFEST_DIR")).for_testers(&url, "pk_1");
+    config.output_dir = h.dir.clone();
+    h.feedback = Feedback::install(&egui::Context::default(), config);
+    h.idle(1);
+    let (_, second) = server.next();
+    assert_eq!(second["client_id"], first["client_id"]);
+    h.wait_for("sent ticket", || h.tickets()[0].1.sent_to == [url.clone()]);
 }
