@@ -1,0 +1,114 @@
+---
+import Operator from "../components/Operator.astro";
+import Text from "../layouts/Text.astro";
+import { operator, site } from "../site";
+
+const { host, inboxHosts } = operator;
+---
+
+<Text title="Privacy" description={`What the ${site.name} website and library do with data.`}>
+  <h1>Privacy</h1>
+  <p><a href="#deutsch">Deutsche Fassung</a></p>
+
+  <h2>The library</h2>
+  <p>
+    {site.name} saves tickets as files on your own computer. It sends nothing by itself. When you
+    send a ticket to GitHub, GitLab or a server, that service's privacy policy applies.
+  </p>
+
+  <h2>This website</h2>
+  <p>
+    These pages use no cookies, no analytics and no content from other companies' servers. Fonts and
+    pictures come from this website. What you type into the demo on the start page stays in your
+    browser.
+  </p>
+  <p>
+    When you open a page, the company that hosts this website{host ? `, ${host},` : ""} processes your
+    IP address, the time, the address of the page and what your browser says about itself. This is
+    needed to deliver the page and to keep the service secure. The legal basis is our legitimate
+    interest in a working website (Art. 6(1)(f) GDPR). The host processes this data on our behalf.
+  </p>
+  <p>If you write to us, we use your message and address only to answer you.</p>
+
+  <h2>The inbox</h2>
+  <p>
+    For your account we store your e-mail address and your teams. One cookie keeps you signed in; it
+    is needed for that and used for nothing else. The legal basis is our contract with you (Art. 6(1)(b)
+    GDPR).
+  </p>
+  <p>
+    Tickets contain what testers wrote, a picture of part of the app, texts next to the element and
+    source lines. We process them only on behalf of the team that owns the project. That team decides
+    what is collected and is responsible for it.
+  </p>
+  <p>
+    Payments are handled by Link, a company of Stripe, which sells the subscription to you and issues
+    the invoice. We never see your card details.
+  </p>
+  <p>
+    {inboxHosts ? `The inbox runs with the help of ${inboxHosts}.` : "Preview: the companies that run the inbox are not entered yet."}
+    You can delete tickets, projects, your team and your account yourself at any time.
+  </p>
+
+  <h2>Your rights</h2>
+  <p>
+    You can ask us which data we hold about you, have it corrected, deleted or restricted, receive
+    a copy, and object to its use. You can also complain to a data protection authority.
+  </p>
+
+  <h2>Who is responsible</h2>
+  <Operator />
+
+  <div lang="de" id="deutsch">
+    <h2>Datenschutzerklärung</h2>
+    <h3>Die Bibliothek</h3>
+    <p>
+      {site.name} speichert Tickets als Dateien auf deinem eigenen Rechner und sendet von sich aus nichts.
+      Schickst du ein Ticket an GitHub, GitLab oder einen Server, gilt die Datenschutzerklärung des jeweiligen
+      Dienstes.
+    </p>
+    <h3>Diese Webseite</h3>
+    <p>
+      Auf diesen Seiten gibt es keine Cookies, keine Auswertung von Besuchen und keine Inhalte von Servern Dritter.
+      Schriften und Bilder liegen auf dieser Webseite. Was du in die Demo auf der Startseite
+      schreibst, bleibt in deinem Browser.
+    </p>
+    <p>
+      Beim Aufruf einer Seite verarbeitet der Hoster dieser Webseite{host ? `, ${host},` : ""} deine IP-Adresse,
+      den Zeitpunkt, die Adresse der Seite und die Angaben deines Browsers über sich selbst. Das ist nötig,
+      um die Seite auszuliefern und den Dienst sicher zu betreiben. Rechtsgrundlage ist unser berechtigtes
+      Interesse an einer funktionierenden Webseite (Art. 6 Abs. 1 lit. f DSGVO). Der Hoster verarbeitet
+      diese Daten in unserem Auftrag.
+    </p>
+    <p>
+      Schreibst du uns, verwenden wir deine Nachricht und deine Adresse nur, um dir zu antworten.
+    </p>
+    <h3>Der Posteingang</h3>
+    <p>
+      Für dein Konto speichern wir deine E-Mail-Adresse und deine Teams. Ein Cookie hält dich
+      angemeldet. Er ist dafür nötig und dient keinem anderen Zweck. Rechtsgrundlage ist unser Vertrag
+      mit dir (Art. 6 Abs. 1 lit. b DSGVO).
+    </p>
+    <p>
+      Tickets enthalten, was Tester schreiben, ein Bild von einem Teil der App, Texte neben dem Element
+      und Codezeilen. Wir verarbeiten sie nur im Auftrag des Teams, dem das Projekt gehört. Dieses Team
+      entscheidet, was gesammelt wird, und ist dafür verantwortlich.
+    </p>
+    <p>
+      Zahlungen wickelt Link ab, ein Unternehmen von Stripe. Link verkauft dir das Abonnement und stellt
+      die Rechnung aus. Deine Kartendaten sehen wir nie.
+    </p>
+    <p>
+      {inboxHosts ? `Den Posteingang betreiben wir mithilfe von ${inboxHosts}.` : "Vorschau: Die Unternehmen, über die der Posteingang läuft, sind noch nicht eingetragen."}
+      Tickets, Projekte, dein Team und dein Konto kannst du jederzeit selbst löschen.
+    </p>
+    <h3>Deine Rechte</h3>
+    <p>
+      Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und
+      Datenübertragbarkeit sowie das Recht, der Verarbeitung zu widersprechen (Art. 15 bis 21
+      DSGVO). Du kannst dich außerdem bei einer Datenschutzaufsichtsbehörde beschweren (Art. 77
+      DSGVO).
+    </p>
+    <p>Verantwortlich ist die oben genannte Person.</p>
+  </div>
+</Text>

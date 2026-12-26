@@ -1,0 +1,433 @@
+---
+import { Image } from "astro:assets";
+import { Code } from "astro:components";
+import Copy from "../components/Copy.astro";
+import Demo from "../components/Demo.astro";
+import Source from "../components/Source.astro";
+import { example, helperSource, mainSource, picture } from "../demo/scenes";
+import Page from "../layouts/Page.astro";
+import inbox from "../images/inbox.png";
+import { appUrls, site } from "../site";
+
+const button = example("wide");
+const caller = mainSource(button);
+const helper = helperSource(button)!;
+
+const setup = `use egui_clicket::{Config, Feedback};
+
+// Once, at startup
+let config = Config::new("my-app", env!("CARGO_MANIFEST_DIR"));
+let feedback = Feedback::install(ctx, config);
+
+// In every frame, before your own UI
+feedback.show(ui.ctx());`;
+
+const answer = `id = 1
+status = "done"
+kind = "Wording"
+comment = 'Typo: should be "Save changes"'
+note = "Fixed the label in app.rs."`;
+---
+
+<Page>
+  <section class="hero">
+    <div class="wrap">
+      <div class="intro">
+        <h1>{site.tagline}</h1>
+        <div>
+          <p>{site.description}</p>
+          <div class="start">
+            <Copy text={`cargo add ${site.crate}`} />
+            <a href="/docs/">Read the docs</a>
+          </div>
+        </div>
+      </div>
+      <Demo>
+        <p>
+          Try it: pick something in the app and write what should change. The tickets are real ones,
+          written by {site.name}
+          {site.version} for its <a href={`${site.repository}/tree/main/examples/demo`}>demo app</a>.
+        </p>
+      </Demo>
+    </div>
+  </section>
+
+  <section class="wrap split">
+    <div class="text">
+      <h2>It names the line you have to change</h2>
+      <p>
+        Every green button in this app goes through one helper. A ticket that points at the helper
+        would be useless, so you list such files once and {site.name} reports the code that called
+        them.
+      </p>
+      <p>
+        You add no ids, wrappers or macros to your widgets. {site.name} reads the call stack while
+        egui draws.
+      </p>
+    </div>
+    <div class="sources">
+      <Source file={caller.file} from={caller.line - 2} to={caller.line + 5} mark={caller.line}>
+        <p class="note">The ticket points here.</p>
+      </Source>
+      <Source file={helper.file} from={helper.line - 1} to={helper.line + 1}>
+        <p class="note">The helper is mentioned, in case the change is meant for all buttons.</p>
+      </Source>
+    </div>
+  </section>
+
+  <section class="agent">
+    <div class="wrap">
+      <h2>“Work through the open tickets in <span class="path">feedback/</span>.”</h2>
+      <div class="split">
+        <div class="text">
+          <p>
+            That sentence is all your coding agent needs. A ticket is a folder with a text file and
+            two screenshots, and a README next to it explains the format.
+          </p>
+          <p>
+            The agent sets the status and leaves a note. Two seconds later both show up in the open
+            ticket list of your running app, and the pin on the button turns green.
+          </p>
+          <figure class="file">
+            <figcaption>feedback/0001/ticket.toml</figcaption>
+            <Code code={answer} lang="toml" theme="css-variables" />
+          </figure>
+        </div>
+        <Image
+          class="shot"
+          src={picture("answered.png")}
+          width={670}
+          densities={[1, 2]}
+          alt="The demo app with the ticket list open. Ticket 1 is done and shows the answer “Fixed the label in app.rs.”, and the button carries a green pin."
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="inbox">
+    <div class="wrap">
+      <div class="split">
+        <h2>Testers don't need your code, or an account</h2>
+        <div class="text">
+          <p>
+            Ship your app with a project key. Your testers pick an element, write a comment and send
+            the ticket. It arrives in your team's inbox with a picture and the source line.
+          </p>
+          <p>
+            The key can only add tickets, never read them. Coding agents see a ticket after somebody
+            in your team has released it.
+          </p>
+          <div class="start">
+            <a class="button" href={appUrls.signup}>Create an inbox</a>
+            <a href="/pricing/">See the plans</a>
+          </div>
+        </div>
+      </div>
+      <Image
+        class="shot"
+        src={inbox}
+        width={1240}
+        densities={[1, 2]}
+        alt="The inbox of a team. The list on the left holds four tickets, the open one shows the comment, a picture with the chart outlined in orange, the source line, the status and a field for the answer."
+      />
+    </div>
+  </section>
+
+  <section class="wrap targets">
+    <h2>Tickets stay with you until you send them</h2>
+    <table>
+        <thead>
+          <tr><th>Where</th><th>How it gets there</th><th>Screenshot</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>A folder in your project</th>
+            <td>Always. Git ignores it, because screenshots show whatever was on screen.</td>
+            <td>Yes</td>
+          </tr>
+          <tr>
+            <th>Your {site.name} inbox</th>
+            <td>From the app you ship to testers, when they press “Send to server”</td>
+            <td>Yes, the part around the element</td>
+          </tr>
+          <tr>
+            <th>GitHub</th>
+            <td>A filled-in issue page in your browser, or directly with <code>gh</code></td>
+            <td>No, GitHub offers no way to upload one</td>
+          </tr>
+          <tr>
+            <th>GitLab, also your own</th>
+            <td>A filled-in issue page in your browser, or directly with <code>glab</code></td>
+            <td>With <code>glab</code>, if you want</td>
+          </tr>
+          <tr>
+            <th>Your own server</th>
+            <td>JSON over HTTPS</td>
+            <td>If you want</td>
+          </tr>
+        </tbody>
+      </table>
+  </section>
+
+  <section class="setup">
+    <div class="wrap split">
+      <div class="text">
+        <h2>Two calls in your app</h2>
+        <p>
+          One at startup, one in every frame. Then press the Feedback button in your app, or
+          <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>F</kbd>.
+        </p>
+        <p>Version {site.version} works with egui {site.egui}.</p>
+        <p><a href="/docs/">Set it up step by step</a></p>
+      </div>
+      <Code code={setup} lang="rust" theme="css-variables" />
+    </div>
+  </section>
+
+  <section class="wrap questions">
+    <h2>Before you add it</h2>
+    <dl>
+      <div>
+        <dt>What if I pick the Delete button?</dt>
+        <dd>
+          Nothing is deleted. While you pick, your app sees no clicks and no keys.
+        </dd>
+      </div>
+      <div>
+        <dt>Does it end up in my release?</dt>
+        <dd>
+          Only if you want it to. <a href="/docs/#keep-it-out-of-your-releases">One condition</a>
+          limits it to debug builds.
+        </dd>
+      </div>
+      <div>
+        <dt>Does it send anything by itself?</dt>
+        <dd>
+          No. Tickets are files on your disk. Each one leaves your machine only when you click a
+          button on it.
+        </dd>
+      </div>
+      <div>
+        <dt>Does it work in the browser?</dt>
+        <dd>
+          Not yet. Your web build still compiles, but {site.name} stays invisible there.
+        </dd>
+      </div>
+      <div>
+        <dt>Which builds know their source lines?</dt>
+        <dd>
+          Those with debug assertions and line tables, as <code>cargo run</code> makes them. In
+          other builds you get everything except the line.
+        </dd>
+      </div>
+      <div>
+        <dt>What can't be picked?</dt>
+        <dd>
+          Shapes you paint yourself, such as one line in a canvas. Drag an area over them instead.
+        </dd>
+      </div>
+    </dl>
+  </section>
+</Page>
+
+<style>
+  section {
+    padding-block: clamp(64px, 9vw, 120px);
+  }
+
+  .hero {
+    padding-block: clamp(20px, 3vw, 40px) clamp(40px, 5vw, 64px);
+    background: var(--stock);
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 860fr) minmax(0, 520fr);
+    gap: 24px 28px;
+    align-items: end;
+    margin-bottom: 40px;
+  }
+
+  h1 {
+    margin-left: -0.04em;
+    font-size: clamp(3.25rem, 8.6vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+
+  .start {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 22px;
+    margin-top: 18px;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 40px clamp(40px, 6vw, 88px);
+    align-items: start;
+  }
+
+  .text > * + * {
+    margin-top: 1.1em;
+  }
+
+  .text p {
+    max-width: 34rem;
+  }
+
+  .sources {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  .note {
+    margin-top: 10px;
+    font-size: 1rem;
+    color: var(--soft);
+  }
+
+  .agent,
+  .setup {
+    background: var(--code);
+  }
+
+  .agent h2 {
+    max-width: 20ch;
+    margin-bottom: 48px;
+    font-size: clamp(2.25rem, 5.4vw, 4.25rem);
+    letter-spacing: -0.03em;
+  }
+
+  .path {
+    white-space: nowrap;
+  }
+
+  .shot {
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px rgb(18 54 70 / 0.22);
+  }
+
+  .file {
+    margin-inline: 0;
+  }
+
+  .file figcaption {
+    margin-bottom: 8px;
+    font-size: 1rem;
+  }
+
+  .file :global(pre),
+  .setup :global(pre) {
+    padding: 18px 20px;
+    border-radius: 8px;
+    background: var(--paper) !important;
+    font-size: 0.9375rem;
+  }
+
+  .inbox {
+    background: var(--stock);
+  }
+
+  .inbox .shot {
+    margin-top: 56px;
+  }
+
+  .targets h2 {
+    max-width: 16ch;
+    margin-bottom: 36px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    line-height: 1.4;
+  }
+
+  th,
+  td {
+    padding: 16px 24px 16px 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    padding-top: 0;
+    color: var(--soft);
+    font-weight: 400;
+  }
+
+  tbody th {
+    width: 27%;
+    font-weight: 600;
+  }
+
+  td:last-child {
+    width: 27%;
+    padding-right: 0;
+  }
+
+  kbd {
+    padding: 0.1em 0.45em;
+    border: 1px solid var(--soft);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+  }
+
+  .questions h2 {
+    margin-bottom: 40px;
+  }
+
+  .questions dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 36px clamp(32px, 5vw, 64px);
+    margin: 0;
+  }
+
+  .questions dt {
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  .questions dd {
+    margin: 0;
+  }
+
+  @media (max-width: 1000px) {
+    .intro,
+    .split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    thead {
+      display: none;
+    }
+
+    tr,
+    tbody th,
+    td,
+    td:last-child {
+      display: block;
+      width: auto;
+      padding: 0;
+      border: 0;
+    }
+
+    tr {
+      padding-block: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    td:last-child::before {
+      content: "Screenshot: ";
+      color: var(--soft);
+    }
+  }
+</style>

@@ -1,0 +1,255 @@
+---
+import Page from "../layouts/Page.astro";
+import { plans, undecided } from "../plans";
+import { appUrls, site } from "../site";
+
+if (process.env.PUBLISH && undecided.length > 0) {
+  throw new Error(`Cannot publish, still undecided in src/plans.ts: ${undecided.join(", ")}`);
+}
+
+const rows = [
+  { label: "Tickets are kept", key: "place" },
+  { label: "Projects", key: "projects" },
+  { label: "Tickets per project", key: "tickets" },
+  { label: "Team members", key: "members" },
+  { label: "Testers", key: "testers" },
+  { label: "Kept for", key: "retention" },
+] as const;
+const targets = { docs: "/docs/", signup: appUrls.signup };
+---
+
+<Page
+  title="Pricing"
+  description={`The ${site.name} library is free. The hosted inbox collects tickets from testers who don't have your code.`}
+>
+  <section class="top">
+    <div class="wrap">
+      <h1>Free on your own, paid for teams</h1>
+      <p>
+        The library is free and stays free. The hosted inbox is for teams whose testers don't work on
+        the code.
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="plans">
+      {
+        plans.map((plan) => (
+          <article>
+            <div class="stub">
+              <h2>{plan.name}</h2>
+              <p class="price" class:list={[{ open: !plan.price }]}>
+                {plan.price ?? "Not decided yet"}
+                {plan.priceNote && <small>{plan.priceNote}</small>}
+              </p>
+              <p>{plan.summary}</p>
+            </div>
+            <div class="rest">
+              <dl>
+                {rows.map(({ label, key }) => (
+                  <div>
+                    <dt>{label}</dt>
+                    <dd>{plan[key] ?? "Not decided yet"}</dd>
+                  </div>
+                ))}
+              </dl>
+              <a class="button" href={targets[plan.action.to]}>
+                {plan.action.label}
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="wrap questions">
+    <h2>Good to know</h2>
+    <dl>
+      <div>
+        <dt>Who needs an account?</dt>
+        <dd>Only the people who read and answer tickets. Testers send tickets straight from your app.</dd>
+      </div>
+      <div>
+        <dt>Can somebody read our tickets with the key in the app?</dt>
+        <dd>
+          No. The key can only add tickets. You can replace it at any time if somebody misuses it.
+        </dd>
+      </div>
+      <div>
+        <dt>What is in a ticket?</dt>
+        <dd>
+          The comment, the element, texts next to it, its source line and a picture of the part of
+          the window around it.
+        </dd>
+      </div>
+      <div>
+        <dt>Do coding agents see everything?</dt>
+        <dd>
+          No. Somebody in your team reads a ticket first and releases it, because a stranger wrote
+          its text. Your agent then reads it and answers with a team token.
+        </dd>
+      </div>
+      <div>
+        <dt>Can we delete our data?</dt>
+        <dd>
+          Yes, at any time and at once: single tickets, a project, the team or your account. Closed
+          tickets also go away by themselves, after 90 days or a time you set for each project.
+        </dd>
+      </div>
+      <div>
+        <dt>Can we take our tickets with us?</dt>
+        <dd>Yes. You can export all tickets of a project as JSON. The pictures are not included.</dd>
+      </div>
+      <div>
+        <dt>Does the library work without the inbox?</dt>
+        <dd>
+          Yes, all of it. Local tickets, GitHub, GitLab and your own server need no account here.
+        </dd>
+      </div>
+    </dl>
+  </section>
+</Page>
+
+<style>
+  .top {
+    padding-block: clamp(28px, 5vw, 64px) 150px;
+    background: var(--stock);
+  }
+
+  h1 {
+    max-width: 14ch;
+    margin-left: -0.04em;
+    font-size: clamp(2.75rem, 7vw, 5.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+
+  .top p {
+    max-width: 34rem;
+    margin-top: 22px;
+  }
+
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: -96px;
+  }
+
+  /* One ticket per plan, torn off at the same height. */
+  article {
+    --notch: 11px;
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    row-gap: 0;
+    filter: drop-shadow(0 0 0.5px rgb(18 54 70 / 0.5)) drop-shadow(0 14px 22px rgb(18 54 70 / 0.16));
+  }
+
+  .stub,
+  .rest {
+    padding: 26px 28px;
+    border-radius: 10px;
+    background: var(--paper);
+  }
+
+  .stub {
+    -webkit-mask: radial-gradient(circle var(--notch) at 0 100%, #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 100%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+    mask: radial-gradient(circle var(--notch) at 0 100%, #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 100%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+  }
+
+  .rest {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 26px;
+    -webkit-mask: radial-gradient(circle var(--notch) at 0 0, #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 0, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+    mask: radial-gradient(circle var(--notch) at 0 0, #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 0, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+  }
+
+  .rest::before {
+    content: "";
+    position: absolute;
+    inset: 0 20px auto;
+    border-top: 2px dashed var(--line);
+  }
+
+  .stub h2 {
+    font-size: 1.375rem;
+    letter-spacing: -0.01em;
+  }
+
+  .price {
+    margin-block: 10px 14px;
+    font-size: 2.25rem;
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .price small {
+    display: inline-block;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .price.open {
+    color: var(--soft);
+  }
+
+  .plans dl {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+  }
+
+  dt {
+    color: var(--soft);
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  .button {
+    text-align: center;
+  }
+
+  .questions {
+    padding-block: clamp(64px, 9vw, 120px);
+  }
+
+  .questions h2 {
+    margin-bottom: 40px;
+  }
+
+  .questions dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+    gap: 36px clamp(32px, 5vw, 64px);
+    margin: 0;
+  }
+
+  .questions dt {
+    margin-bottom: 6px;
+    color: inherit;
+    font-size: inherit;
+    font-weight: 600;
+  }
+
+  @media (max-width: 900px) {
+    .plans {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

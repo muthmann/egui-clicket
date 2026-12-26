@@ -1,0 +1,61 @@
+---
+/** A command with a button that copies it. */
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+<div class="copy">
+  <code>{text}</code>
+  <button type="button" data-copy={text}>Copy</button>
+</div>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy!);
+        button.textContent = "Copied";
+      } catch {
+        button.textContent = "Blocked";
+      }
+      setTimeout(() => (button.textContent = "Copy"), 2000);
+    });
+  }
+</script>
+
+<style>
+  .copy {
+    display: inline-flex;
+    align-items: stretch;
+    max-width: 100%;
+    border-radius: 7px;
+    background: var(--ink);
+    color: var(--page);
+  }
+
+  code {
+    padding: 0.75em 0.4em 0.75em 1.1em;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  button {
+    min-width: 5.2em;
+    padding: 0 1em;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  button:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

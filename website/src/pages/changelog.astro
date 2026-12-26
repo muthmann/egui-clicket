@@ -1,0 +1,9 @@
+---
+import { compiledContent } from "../../../CHANGELOG.md";
+import Text from "../layouts/Text.astro";
+import { site } from "../site";
+---
+
+<Text title="Changelog" description={`What changed in each version of ${site.crate}.`}>
+  <Fragment set:html={await compiledContent()} />
+</Text>

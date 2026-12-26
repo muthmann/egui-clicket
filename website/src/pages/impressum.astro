@@ -1,0 +1,19 @@
+---
+import Operator from "../components/Operator.astro";
+import Text from "../layouts/Text.astro";
+import { site } from "../site";
+---
+
+<Text title="Impressum" description={`Impressum of the ${site.name} website.`} lang="de" hidden>
+  <h1>Impressum</h1>
+  <p>Angaben gemäß § 5 DDG</p>
+  <Operator />
+  <div lang="en">
+    <h2>In English</h2>
+    <p>
+      German law requires this page. It names the person responsible for this website and how to
+      reach them. For bugs and questions about the library, please
+      <a href={`${site.repository}/issues`}>open an issue on GitHub</a>.
+    </p>
+  </div>
+</Text>
