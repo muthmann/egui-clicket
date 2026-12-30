@@ -34,19 +34,30 @@ const { host, inboxHosts } = operator;
   <p>
     <b>Your account.</b> We store your e-mail address and your teams, for as long as you have the
     account. Without the address you cannot sign in. The legal basis is our contract with you (Art.
-    6(1)(b) GDPR). The others in your team see your address.
+    6(1)(b) GDPR). The others in your team see your address. If somebody
+    adds you to a team, we have your address from them.
   </p>
   <p>
-    <b>Signing in.</b> We mail you a link and store it with your address until you use it, at most for
-    an hour, or for 7 days if it is an invitation. Then one cookie keeps you signed in for 30 days. It is
-    needed for that and used for nothing else, so there is no cookie banner.
+    <b>Signing in by mail.</b> We store the link we mail you with your address. It works for one hour, or
+    for 7 days if we invite you ourselves, and is deleted after that.
+  </p>
+  <p>
+    <b>Signing in with GitHub.</b> We ask GitHub for your confirmed e-mail addresses and store one of
+    them, but no name, no profile and no access to your account. GitHub learns that you sign in here. Its
+    own privacy policy applies there.
+  </p>
+  <p>
+    <b>Cookies.</b> One keeps you signed in for 30 days. If you sign in with GitHub, a second one protects
+    that step for 10 minutes. Both are needed for signing in and used for nothing else, so there is no
+    cookie banner.
   </p>
   <p>
     <b>Tickets.</b> They contain what testers wrote, a picture of part of the app, texts next to the
     element and source lines. The team that owns the project decides what is collected and is
     responsible for it. We process tickets only on its behalf, under a
     <a href="/terms/#data-processing">data processing agreement</a>. If you sent a ticket and want to
-    see or delete it, ask the makers of the app. We help them with it.
+    see or delete it, ask the makers of the app. We help them with it. We don't pass tickets on to GitHub
+    or GitLab: somebody in the team opens a filled-in issue there in their own browser.
   </p>
   <p>
     <b>Deleting.</b> You can delete tickets, projects, your team and your account yourself at any time.
@@ -113,13 +124,22 @@ const { host, inboxHosts } = operator;
     <p>
       <b>Dein Konto.</b> Wir speichern deine E-Mail-Adresse und deine Teams, solange du das Konto hast.
       Ohne die Adresse kannst du dich nicht anmelden. Rechtsgrundlage ist unser Vertrag mit dir (Art. 6
-      Abs. 1 lit. b DSGVO). Die anderen in deinem Team sehen deine Adresse.
+      Abs. 1 lit. b DSGVO). Die anderen in deinem Team sehen deine Adresse. Nimmt dich
+      jemand in ein Team auf, haben wir deine Adresse von dieser Person.
     </p>
     <p>
-      <b>Anmeldung.</b> Wir schicken dir einen Link und speichern ihn mit deiner Adresse, bis du ihn
-      benutzt, höchstens eine Stunde und bei einer Einladung 7 Tage. Danach hält dich ein Cookie 30 Tage
-      angemeldet. Er ist dafür nötig und dient keinem anderen Zweck, deshalb gibt es keinen
-      Cookie-Hinweis.
+      <b>Anmeldung per E-Mail.</b> Wir speichern den Link, den wir dir schicken, zusammen mit deiner
+      Adresse. Er gilt eine Stunde, oder 7 Tage, wenn wir dich selbst einladen, und wird danach gelöscht.
+    </p>
+    <p>
+      <b>Anmeldung mit GitHub.</b> Wir fragen GitHub nach deinen bestätigten E-Mail-Adressen und speichern
+      eine davon, aber keinen Namen, kein Profil und keinen Zugang zu deinem Konto. GitHub erfährt, dass du
+      dich hier anmeldest. Dort gilt die Datenschutzerklärung von GitHub.
+    </p>
+    <p>
+      <b>Cookies.</b> Einer hält dich 30 Tage angemeldet. Meldest du dich mit GitHub an, schützt ein
+      zweiter diesen Schritt für 10 Minuten. Beide sind für die Anmeldung nötig und dienen keinem anderen
+      Zweck, deshalb gibt es keinen Cookie-Hinweis.
     </p>
     <p>
       <b>Tickets.</b> Sie enthalten, was Tester schreiben, ein Bild von einem Teil der App, Texte neben dem
@@ -127,7 +147,8 @@ const { host, inboxHosts } = operator;
       dafür verantwortlich. Wir verarbeiten Tickets nur in seinem Auftrag, auf Grundlage eines
       <a href="/terms/#data-processing">Vertrags zur Auftragsverarbeitung</a> (auf Englisch). Hast du ein
       Ticket geschickt und möchtest es einsehen oder löschen lassen, wende dich an die Anbieter der App. Wir
-      helfen ihnen dabei.
+      helfen ihnen dabei. An GitHub oder GitLab geben wir keine Tickets weiter: Jemand aus dem Team öffnet
+      dort im eigenen Browser ein ausgefülltes Issue.
     </p>
     <p>
       <b>Löschen.</b> Tickets, Projekte, dein Team und dein Konto kannst du jederzeit selbst löschen.

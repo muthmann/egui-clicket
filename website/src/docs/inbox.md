@@ -10,8 +10,7 @@ free, [within limits](/#inbox).
 
 ## Connect your app
 
-Sign in with your e-mail address. There is no password, you get a link by mail. Create a team and a
-project. The setup page of the project shows the lines to add to your app, with its address and key.
+Sign in with GitHub or with a link we mail you. There is no password. Create a team and a project. The setup page of the project shows the lines to add to your app, with its address and key.
 
 The key ends up in the app you ship, so everybody can find it. All it can do is add tickets, never read
 them. If somebody misuses it, replace it on the setup page.
@@ -24,6 +23,13 @@ A ticket holds the comment, the element, texts next to it, its source line and a
 the window around it. Tell your testers that such a picture is sent, because it can show their data.
 
 Everybody in the team sees and changes everything in it.
+
+## Move a ticket to GitHub or GitLab
+
+Enter the address of your project there on the setup page, also on your own GitLab. Every ticket then has a
+button that opens a filled-in issue in your browser. You check it and create it there, so Clicket needs no
+access to your project. The picture stays in the inbox and the issue links to it. Only your team can open
+that link.
 
 ## Coding agents
 
