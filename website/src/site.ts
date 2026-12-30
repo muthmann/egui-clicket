@@ -28,8 +28,14 @@ export const site = {
 };
 
 const app = (process.env.APP_URL ?? "https://app.example.org").replace(/\/+$/, "");
-/** The inbox runs on an address of its own, which also handles accounts and payment. */
+/** The inbox runs on an address of its own, which also handles accounts. */
 export const appUrls = { login: `${app}/login`, signup: `${app}/signup` };
+
+/** What every team gets for free. The server enforces the same limits. */
+export const quota = { projects: 1, tickets: 100, people: 3 };
+
+/** From when on the terms apply. Set it once somebody has checked them, until then they are a draft. */
+export const termsDate = process.env.TERMS_DATE;
 
 /**
  * Who runs the website, for the legal pages. Read from the environment, so that a

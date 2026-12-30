@@ -15,7 +15,7 @@ npm run build    # into dist/
 | Name, tagline, description | `src/site.ts` |
 | Logo | `src/components/Logo.astro`, `public/favicon.svg` |
 | Start page | `src/pages/index.astro` |
-| Plans and prices | `src/plans.ts` |
+| Free limits of the inbox | `src/site.ts` |
 | Docs | `src/docs/*.md` |
 | Changelog | `CHANGELOG.md` of the crate |
 | Version and supported egui version | `Cargo.toml` of the crate |
@@ -44,9 +44,7 @@ The build that goes online needs these variables. `PUBLISH=1` makes the build fa
 | `OPERATOR_EMAIL` | Address that somebody reads |
 | `WEBSITE_HOST` | Name and address of the hosting company, for the privacy page |
 | `INBOX_HOSTS` | Companies that run the server, the database and the e-mails of the inbox |
-
-It also fails while a price or limit in `src/plans.ts` is undecided, or `src/pages/terms.astro` is
-missing.
+| `TERMS_DATE` | `1 March 2027`, from when on the terms apply. Set it only after somebody has checked `src/pages/terms.astro` |
 
 The addresses and names appear on the public legal pages, but stay out of the history of this repository.
 

@@ -1,0 +1,138 @@
+---
+import Operator from "../components/Operator.astro";
+import Text from "../layouts/Text.astro";
+import { operator, quota, site, termsDate } from "../site";
+
+const { email, inboxHosts } = operator;
+const clauses = "https://eur-lex.europa.eu/eli/dec_impl/2021/915/oj";
+---
+
+<Text title="Terms" description={`The rules for the free ${site.name} inbox, and the data processing agreement for teams.`}>
+  <h1>Terms of the inbox</h1>
+  {
+    termsDate ? (
+      <p>They apply from {termsDate}.</p>
+    ) : (
+      <blockquote>Preview: this is a draft that nobody with legal training has checked yet.</blockquote>
+    )
+  }
+  <p>
+    They cover the hosted inbox. The library has its own terms, the
+    <a href={`${site.repository}/blob/main/LICENSE`}>MIT license</a>, and needs no account.
+  </p>
+
+  <h2>Who you deal with</h2>
+  <Operator />
+
+  <h2>What you get</h2>
+  <p>
+    The inbox is free. A team gets {quota.projects === 1 ? "one project" : `${quota.projects} projects`}
+    with up to {quota.tickets} tickets at a time, and up to {quota.people} people. If we ever offer
+    something paid, you decide whether you want it. Nothing you use for free turns into a subscription.
+  </p>
+  <p>
+    One person runs the inbox. It can be unavailable, and we can't promise that nothing gets lost.
+    Download your tickets if you need them for longer.
+  </p>
+
+  <h2>What we ask of you</h2>
+  <ul>
+    <li>Use an e-mail address that is yours, and keep sign-in links and team tokens to yourself.</li>
+    <li>Be at least 16 years old.</li>
+    <li>
+      Tell your testers what a ticket contains and that it is sent to you. Don't collect data that
+      needs special protection, such as health data, passwords or card numbers.
+    </li>
+    <li>Don't store anything illegal, and don't attack or overload the inbox or get around its limits.</li>
+  </ul>
+  <p>
+    Your tickets stay yours. We use them only to run the inbox for you.
+  </p>
+
+  <h2>Reporting illegal content</h2>
+  <p>
+    {email ? <>Write to <a href={`mailto:${email}`}>{email}</a></> : "Write to the address above"}
+    in English or German. Say where the content is and why you think it is illegal. This is also the
+    contact for authorities. A person looks at every report. If we remove something or block a team,
+    we tell the people concerned why, and they can object by answering.
+  </p>
+
+  <h2>Ending it</h2>
+  <p>
+    You can delete your team or your account at any time. We can end the inbox or change these terms,
+    and tell you by e-mail at least 30 days before, so that you can take your tickets with you. If
+    somebody breaks these terms badly, we can block their team at once.
+  </p>
+
+  <h2>Liability</h2>
+  <p>
+    We are liable without limit for intent and gross negligence, for injury to life, body or health,
+    and wherever the law does not allow a limit. For slight negligence we are liable only if we breach
+    a duty that the inbox cannot work without, and then only for damage that is typical and
+    foreseeable. Otherwise we are not liable.
+  </p>
+
+  <h2>Law</h2>
+  <p>
+    German law applies. If you are a consumer, you keep the protection that the law of the country you
+    live in gives you.
+  </p>
+
+  <h2 id="data-processing">Data processing agreement</h2>
+  <p>
+    Your team decides which tickets it collects. We store them on its behalf. For this, the
+    <a href={clauses}>standard contractual clauses of the European Commission</a> between controllers
+    and processors (Decision (EU) 2021/915) are part of these terms, with the choices for the GDPR.
+    Your team is the controller, we are the processor. You need not sign anything. The clauses win
+    where the rest of these terms says something else.
+  </p>
+  <table>
+    <tbody>
+      <tr>
+        <th>Whose data</th>
+        <td>People who test your app, and people whose data is visible in it</td>
+      </tr>
+      <tr>
+        <th>Which data</th>
+        <td>Comments, pictures of parts of your app, texts next to the element, source lines</td>
+      </tr>
+      <tr>
+        <th>Sensitive data</th>
+        <td>None. The inbox is not made for it</td>
+      </tr>
+      <tr>
+        <th>What for</th>
+        <td>Receiving, storing, showing, exporting and deleting tickets</td>
+      </tr>
+      <tr>
+        <th>How long</th>
+        <td>
+          Until you delete them. Closed tickets are deleted 90 days after their last change, or after
+          the time you set for the project
+        </td>
+      </tr>
+      <tr>
+        <th>Other processors</th>
+        <td>
+          You agree to these: {inboxHosts ?? "not entered yet"}. We tell you by e-mail at least 14 days
+          before we add or replace one, and you can object
+        </td>
+      </tr>
+      <tr>
+        <th>Protection</th>
+        <td>
+          Encrypted connections. The database keeps teams apart, not only the program. Sign-in links,
+          sessions and team tokens are stored only as hashes. A project key can add tickets but not
+          read them. Coding agents see only tickets your team has released
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</Text>
+
+<style>
+  th {
+    width: 9.5rem;
+    font-weight: 600;
+  }
+</style>

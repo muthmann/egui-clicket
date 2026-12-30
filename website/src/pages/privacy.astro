@@ -32,28 +32,54 @@ const { host, inboxHosts } = operator;
 
   <h2>The inbox</h2>
   <p>
-    For your account we store your e-mail address and your teams. One cookie keeps you signed in; it
-    is needed for that and used for nothing else. The legal basis is our contract with you (Art. 6(1)(b)
-    GDPR).
+    <b>Your account.</b> We store your e-mail address and your teams, for as long as you have the
+    account. Without the address you cannot sign in. The legal basis is our contract with you (Art.
+    6(1)(b) GDPR). The others in your team see your address.
   </p>
   <p>
-    Tickets contain what testers wrote, a picture of part of the app, texts next to the element and
-    source lines. We process them only on behalf of the team that owns the project. That team decides
-    what is collected and is responsible for it.
+    <b>Signing in.</b> We mail you a link and store it with your address until you use it, at most for
+    an hour, or for 7 days if it is an invitation. Then one cookie keeps you signed in for 30 days. It is
+    needed for that and used for nothing else, so there is no cookie banner.
   </p>
   <p>
-    Payments are handled by Link, a company of Stripe, which sells the subscription to you and issues
-    the invoice. We never see your card details.
+    <b>Tickets.</b> They contain what testers wrote, a picture of part of the app, texts next to the
+    element and source lines. The team that owns the project decides what is collected and is
+    responsible for it. We process tickets only on its behalf, under a
+    <a href="/terms/#data-processing">data processing agreement</a>. If you sent a ticket and want to
+    see or delete it, ask the makers of the app. We help them with it.
   </p>
   <p>
+    <b>Deleting.</b> You can delete tickets, projects, your team and your account yourself at any time.
+    Closed tickets are deleted 90 days after their last change, or after the time the team has set.
+  </p>
+  <p>
+    <b>Who helps us.</b>
     {inboxHosts ? `The inbox runs with the help of ${inboxHosts}.` : "Preview: the companies that run the inbox are not entered yet."}
-    You can delete tickets, projects, your team and your account yourself at any time.
+    They process your IP address when you open the inbox or your app sends a ticket, to answer it and to
+    keep the service secure (Art. 6(1)(f) GDPR). They work on our behalf.
+  </p>
+
+  <h2>Wherever you live</h2>
+  <p>
+    Everybody gets the protection of the European General Data Protection Regulation, inside and outside
+    the European Union. If the law where you live gives you more rights, you have those too.
+  </p>
+  <p>
+    We don't sell your data, don't share it for advertising, don't build profiles and don't train AI
+    models with it. The inbox is not made for people under 16.
+  </p>
+  <p>
+    Some of the companies that help us are based outside the European Economic Area, for example in the
+    USA. Data goes to them only if the European Commission has recognised the protection there as adequate,
+    as with the EU-US Data Privacy Framework, or under its standard contractual clauses (Art. 45 and 46
+    GDPR). Ask us if you want a copy.
   </p>
 
   <h2>Your rights</h2>
   <p>
     You can ask us which data we hold about you, have it corrected, deleted or restricted, receive
-    a copy, and object to its use. You can also complain to a data protection authority.
+    a copy that other programs can read, and object to its use. An e-mail is enough. You can also
+    complain to a data protection authority, for example the one where you live.
   </p>
 
   <h2>Who is responsible</h2>
@@ -85,29 +111,59 @@ const { host, inboxHosts } = operator;
     </p>
     <h3>Der Posteingang</h3>
     <p>
-      Für dein Konto speichern wir deine E-Mail-Adresse und deine Teams. Ein Cookie hält dich
-      angemeldet. Er ist dafür nötig und dient keinem anderen Zweck. Rechtsgrundlage ist unser Vertrag
-      mit dir (Art. 6 Abs. 1 lit. b DSGVO).
+      <b>Dein Konto.</b> Wir speichern deine E-Mail-Adresse und deine Teams, solange du das Konto hast.
+      Ohne die Adresse kannst du dich nicht anmelden. Rechtsgrundlage ist unser Vertrag mit dir (Art. 6
+      Abs. 1 lit. b DSGVO). Die anderen in deinem Team sehen deine Adresse.
     </p>
     <p>
-      Tickets enthalten, was Tester schreiben, ein Bild von einem Teil der App, Texte neben dem Element
-      und Codezeilen. Wir verarbeiten sie nur im Auftrag des Teams, dem das Projekt gehört. Dieses Team
-      entscheidet, was gesammelt wird, und ist dafür verantwortlich.
+      <b>Anmeldung.</b> Wir schicken dir einen Link und speichern ihn mit deiner Adresse, bis du ihn
+      benutzt, höchstens eine Stunde und bei einer Einladung 7 Tage. Danach hält dich ein Cookie 30 Tage
+      angemeldet. Er ist dafür nötig und dient keinem anderen Zweck, deshalb gibt es keinen
+      Cookie-Hinweis.
     </p>
     <p>
-      Zahlungen wickelt Link ab, ein Unternehmen von Stripe. Link verkauft dir das Abonnement und stellt
-      die Rechnung aus. Deine Kartendaten sehen wir nie.
+      <b>Tickets.</b> Sie enthalten, was Tester schreiben, ein Bild von einem Teil der App, Texte neben dem
+      Element und Codezeilen. Das Team, dem das Projekt gehört, entscheidet, was gesammelt wird, und ist
+      dafür verantwortlich. Wir verarbeiten Tickets nur in seinem Auftrag, auf Grundlage eines
+      <a href="/terms/#data-processing">Vertrags zur Auftragsverarbeitung</a> (auf Englisch). Hast du ein
+      Ticket geschickt und möchtest es einsehen oder löschen lassen, wende dich an die Anbieter der App. Wir
+      helfen ihnen dabei.
     </p>
     <p>
+      <b>Löschen.</b> Tickets, Projekte, dein Team und dein Konto kannst du jederzeit selbst löschen.
+      Geschlossene Tickets werden 90 Tage nach der letzten Änderung gelöscht oder nach der Zeit, die das
+      Team eingestellt hat.
+    </p>
+    <p>
+      <b>Wer uns hilft.</b>
       {inboxHosts ? `Den Posteingang betreiben wir mithilfe von ${inboxHosts}.` : "Vorschau: Die Unternehmen, über die der Posteingang läuft, sind noch nicht eingetragen."}
-      Tickets, Projekte, dein Team und dein Konto kannst du jederzeit selbst löschen.
+      Sie verarbeiten deine IP-Adresse, wenn du den Posteingang öffnest oder deine App ein Ticket schickt,
+      um die Anfrage zu beantworten und den Dienst sicher zu betreiben (Art. 6 Abs. 1 lit. f DSGVO). Sie
+      arbeiten in unserem Auftrag.
+    </p>
+    <h3>Egal, wo du lebst</h3>
+    <p>
+      Der Schutz der europäischen Datenschutz-Grundverordnung gilt bei uns für alle, innerhalb und
+      außerhalb der Europäischen Union. Gibt dir das Recht an deinem Wohnort mehr Rechte, hast du auch
+      diese.
+    </p>
+    <p>
+      Wir verkaufen deine Daten nicht, geben sie nicht für Werbung weiter, bilden keine Profile und
+      trainieren damit keine KI-Modelle. Der Posteingang ist nicht für Personen unter 16 Jahren gedacht.
+    </p>
+    <p>
+      Einige der Unternehmen, die uns helfen, haben ihren Sitz außerhalb des Europäischen
+      Wirtschaftsraums, zum Beispiel in den USA. Daten gehen nur dann an sie, wenn die Europäische
+      Kommission das Schutzniveau dort als angemessen anerkannt hat, wie beim EU-US Data Privacy Framework,
+      oder auf Grundlage ihrer Standardvertragsklauseln (Art. 45 und 46 DSGVO). Auf Anfrage bekommst du
+      eine Kopie.
     </p>
     <h3>Deine Rechte</h3>
     <p>
       Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und
       Datenübertragbarkeit sowie das Recht, der Verarbeitung zu widersprechen (Art. 15 bis 21
-      DSGVO). Du kannst dich außerdem bei einer Datenschutzaufsichtsbehörde beschweren (Art. 77
-      DSGVO).
+      DSGVO). Eine E-Mail genügt. Du kannst dich außerdem bei einer Datenschutzaufsichtsbehörde
+      beschweren, zum Beispiel an deinem Wohnort (Art. 77 DSGVO).
     </p>
     <p>Verantwortlich ist die oben genannte Person.</p>
   </div>
