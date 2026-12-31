@@ -36,8 +36,8 @@ cargo run --release --manifest-path tools/website-demo/Cargo.toml
 Cloudflare builds and serves the site from `main`, see `wrangler.jsonc`. Connect the repository under
 Workers & Pages with root directory `website` and build command `PUBLISH=1 npm run build`.
 
-Set these build variables there. With `PUBLISH=1` the build fails if one is missing, or if a company in
-`src/site.ts` is undecided, and the site stays as it is.
+Set these build variables there. With `PUBLISH=1` the build fails if one is missing, and the site stays as it
+is.
 
 | Variable | Example |
 |---|---|

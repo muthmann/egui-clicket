@@ -58,15 +58,14 @@ interface Host {
 /** Company that serves the website, see `wrangler.jsonc`. */
 export const websiteHost = "Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA";
 
-/** Companies that run the inbox. `undefined` is not decided yet, and `PUBLISH=1` refuses to build. */
-export const inboxHosts: Record<"server" | "mail", Host | undefined> = {
-  server: {
+/** Companies that run the inbox. */
+export const inboxHosts: Host[] = [
+  {
     name: "Heroku (Salesforce, Inc., 415 Mission Street, San Francisco, CA 94105, USA)",
     en: "runs the server and the database in the European Union. It keeps logs with IP addresses for up to a week, and deletes a database within 30 days after we close it.",
     de: "betreibt Server und Datenbank in der Europäischen Union. Protokolle mit IP-Adressen bleiben dort höchstens eine Woche, eine Datenbank wird innerhalb von 30 Tagen gelöscht, nachdem wir sie schließen.",
   },
-  mail: undefined,
-};
+];
 
 export const crateUrl = `https://crates.io/crates/${site.crate}`;
 export const apiDocsUrl = `https://docs.rs/${site.crate}`;

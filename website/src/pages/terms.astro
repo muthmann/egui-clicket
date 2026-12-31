@@ -4,7 +4,7 @@ import Text from "../layouts/Text.astro";
 import { inboxHosts, operator, quota, site, termsDate } from "../site";
 
 const { email } = operator;
-const processors = Object.values(inboxHosts).map((host) => host?.name ?? "not decided yet");
+const processors = inboxHosts.map((host) => host.name);
 const clauses = "https://eur-lex.europa.eu/eli/dec_impl/2021/915/oj";
 ---
 
@@ -39,7 +39,7 @@ const clauses = "https://eur-lex.europa.eu/eli/dec_impl/2021/915/oj";
 
   <h2>What we ask of you</h2>
   <ul>
-    <li>Use an e-mail address that is yours, and keep sign-in links and team tokens to yourself.</li>
+    <li>Keep your team tokens to yourself.</li>
     <li>Be at least 16 years old.</li>
     <li>
       Tell your testers what a ticket contains and that it is sent to you. Don't collect data that
@@ -123,8 +123,8 @@ const clauses = "https://eur-lex.europa.eu/eli/dec_impl/2021/915/oj";
       <tr>
         <th>Protection</th>
         <td>
-          Encrypted connections. The database keeps teams apart, not only the program. Sign-in links,
-          sessions and team tokens are stored only as hashes. A project key can add tickets but not
+          Encrypted connections. The database keeps teams apart, not only the program. Sessions
+          and team tokens are stored only as hashes. A project key can add tickets but not
           read them. Coding agents see only tickets your team has released
         </td>
       </tr>

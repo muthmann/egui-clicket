@@ -2,12 +2,6 @@
 import Operator from "../components/Operator.astro";
 import Text from "../layouts/Text.astro";
 import { inboxHosts, site, websiteHost } from "../site";
-
-const hosts = Object.values(inboxHosts).filter((host) => host !== undefined);
-const complete = hosts.length === Object.keys(inboxHosts).length;
-if (process.env.PUBLISH && !complete) {
-  throw new Error("Cannot publish, a company in inboxHosts in src/site.ts is not decided yet.");
-}
 ---
 
 <Text title="Privacy" description={`What the ${site.name} website and library do with data.`}>
@@ -42,17 +36,13 @@ if (process.env.PUBLISH && !complete) {
     adds you to a team, we have your address from them.
   </p>
   <p>
-    <b>Signing in by mail.</b> We store the link we mail you with your address. It works for one hour, or
-    for 7 days if we invite you ourselves, and is deleted after that.
-  </p>
-  <p>
     <b>Signing in with GitHub.</b> We ask GitHub for your confirmed e-mail addresses and store one of
     them, but no name, no profile and no access to your account. GitHub learns that you sign in here. Its
     own privacy policy applies there.
   </p>
   <p>
-    <b>Cookies.</b> One keeps you signed in for 30 days. If you sign in with GitHub, a second one protects
-    that step for 10 minutes. Both are needed for signing in and used for nothing else, so there is no
+    <b>Cookies.</b> One keeps you signed in for 30 days. A second one protects the sign-in with GitHub for
+    10 minutes. Both are needed for signing in and used for nothing else, so there is no
     cookie banner.
   </p>
   <p>
@@ -72,8 +62,7 @@ if (process.env.PUBLISH && !complete) {
     the inbox or your app sends a ticket, to answer it and to keep the service secure (Art. 6(1)(f) GDPR).
   </p>
   <ul>
-    {hosts.map((host) => <li>{host.name} {host.en}</li>)}
-    {!complete && <li>Preview: the company that sends our e-mails is not decided yet.</li>}
+    {inboxHosts.map((host) => <li>{host.name} {host.en}</li>)}
   </ul>
 
   <h2>Wherever you live</h2>
@@ -134,17 +123,13 @@ if (process.env.PUBLISH && !complete) {
       jemand in ein Team auf, haben wir deine Adresse von dieser Person.
     </p>
     <p>
-      <b>Anmeldung per E-Mail.</b> Wir speichern den Link, den wir dir schicken, zusammen mit deiner
-      Adresse. Er gilt eine Stunde, oder 7 Tage, wenn wir dich selbst einladen, und wird danach gelöscht.
-    </p>
-    <p>
       <b>Anmeldung mit GitHub.</b> Wir fragen GitHub nach deinen bestätigten E-Mail-Adressen und speichern
       eine davon, aber keinen Namen, kein Profil und keinen Zugang zu deinem Konto. GitHub erfährt, dass du
       dich hier anmeldest. Dort gilt die Datenschutzerklärung von GitHub.
     </p>
     <p>
-      <b>Cookies.</b> Einer hält dich 30 Tage angemeldet. Meldest du dich mit GitHub an, schützt ein
-      zweiter diesen Schritt für 10 Minuten. Beide sind für die Anmeldung nötig und dienen keinem anderen
+      <b>Cookies.</b> Einer hält dich 30 Tage angemeldet. Ein zweiter schützt die Anmeldung mit GitHub für
+      10 Minuten. Beide sind für die Anmeldung nötig und dienen keinem anderen
       Zweck, deshalb gibt es keinen Cookie-Hinweis.
     </p>
     <p>
@@ -167,8 +152,7 @@ if (process.env.PUBLISH && !complete) {
       Dienst sicher zu betreiben (Art. 6 Abs. 1 lit. f DSGVO).
     </p>
     <ul>
-      {hosts.map((host) => <li>{host.name} {host.de}</li>)}
-      {!complete && <li>Vorschau: Das Unternehmen, das unsere E-Mails verschickt, steht noch nicht fest.</li>}
+      {inboxHosts.map((host) => <li>{host.name} {host.de}</li>)}
     </ul>
     <h3>Egal, wo du lebst</h3>
     <p>
