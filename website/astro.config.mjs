@@ -1,13 +1,10 @@
 import { defineConfig } from "astro/config";
+import { site } from "./src/site.ts";
 
 const required = [
-  "SITE_URL",
-  "APP_URL",
   "OPERATOR_NAME",
   "OPERATOR_ADDRESS",
   "OPERATOR_EMAIL",
-  "WEBSITE_HOST",
-  "INBOX_HOSTS",
   "TERMS_DATE",
 ];
 
@@ -20,7 +17,7 @@ if (process.env.PUBLISH) {
 }
 
 export default defineConfig({
-  site: process.env.SITE_URL,
+  site: site.url,
   // Otherwise the space at a line break between text and a tag gets lost.
   compressHTML: false,
   trailingSlash: "always",

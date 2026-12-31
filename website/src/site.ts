@@ -21,13 +21,14 @@ export const site = {
   tagline: "Click it. Ticket.",
   description:
     "Point at anything in your running egui app and say what is wrong. Clicket writes a ticket with the widget, a screenshot and the line of code that drew it.",
+  url: "https://clicket.dev",
   repository: cargo.package.repository,
   crate: cargo.package.name,
   version: cargo.package.version,
   egui: typeof egui === "string" ? egui : egui.version,
 };
 
-const app = (process.env.APP_URL ?? "https://app.example.org").replace(/\/+$/, "");
+const app = "https://app.clicket.dev";
 /** The inbox runs on an address of its own, which also handles accounts. */
 export const appUrls = { login: `${app}/login`, signup: `${app}/signup` };
 
@@ -46,10 +47,25 @@ export const operator = {
   /** Lines separated by `|`. */
   address: process.env.OPERATOR_ADDRESS?.split("|").map((line) => line.trim()),
   email: process.env.OPERATOR_EMAIL,
-  /** Company that serves the website, with its address. */
-  host: process.env.WEBSITE_HOST,
-  /** Companies that run the inbox: server, database, e-mail. */
-  inboxHosts: process.env.INBOX_HOSTS,
+};
+
+interface Host {
+  name: string;
+  en: string;
+  de: string;
+}
+
+/** Company that serves the website, see `wrangler.jsonc`. */
+export const websiteHost = "Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA";
+
+/** Companies that run the inbox. `undefined` is not decided yet, and `PUBLISH=1` refuses to build. */
+export const inboxHosts: Record<"server" | "mail", Host | undefined> = {
+  server: {
+    name: "Heroku (Salesforce, Inc., 415 Mission Street, San Francisco, CA 94105, USA)",
+    en: "runs the server and the database in the European Union. It keeps logs with IP addresses for up to a week, and deletes a database within 30 days after we close it.",
+    de: "betreibt Server und Datenbank in der Europäischen Union. Protokolle mit IP-Adressen bleiben dort höchstens eine Woche, eine Datenbank wird innerhalb von 30 Tagen gelöscht, nachdem wir sie schließen.",
+  },
+  mail: undefined,
 };
 
 export const crateUrl = `https://crates.io/crates/${site.crate}`;

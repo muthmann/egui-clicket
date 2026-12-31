@@ -1,9 +1,10 @@
 ---
 import Operator from "../components/Operator.astro";
 import Text from "../layouts/Text.astro";
-import { operator, quota, site, termsDate } from "../site";
+import { inboxHosts, operator, quota, site, termsDate } from "../site";
 
-const { email, inboxHosts } = operator;
+const { email } = operator;
+const processors = Object.values(inboxHosts).map((host) => host?.name ?? "not decided yet");
 const clauses = "https://eur-lex.europa.eu/eli/dec_impl/2021/915/oj";
 ---
 
@@ -115,7 +116,7 @@ const clauses = "https://eur-lex.europa.eu/eli/dec_impl/2021/915/oj";
       <tr>
         <th>Other processors</th>
         <td>
-          You agree to these: {inboxHosts ?? "not entered yet"}. We tell you by e-mail at least 14 days
+          You agree to these: {processors.join("; ")}. We tell you by e-mail at least 14 days
           before we add or replace one, and you can object
         </td>
       </tr>

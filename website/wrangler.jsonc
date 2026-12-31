@@ -1,0 +1,14 @@
+// Hosting on Cloudflare: https://developers.cloudflare.com/workers/static-assets/
+{
+  "name": "clicket",
+  "compatibility_date": "2026-12-31",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "clicket.dev", "custom_domain": true }],
+  // The site is only complete with the variables of the real build.
+  "workers_dev": false,
+  "preview_urls": false
+}
