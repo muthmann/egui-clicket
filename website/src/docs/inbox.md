@@ -17,6 +17,8 @@ them. If somebody misuses it, replace it on the setup page.
 
 Testers need no account.
 
+Your coding agent can do all of this except the signing in, see [Set up by an agent](/docs/agents/).
+
 ## What your team sees
 
 A ticket holds the comment, the element, texts next to it, its source line and a picture of the part of
