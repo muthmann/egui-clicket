@@ -732,3 +732,32 @@ fn a_ticket_from_before_closing_the_app_is_sent_on_the_next_start() {
     assert_eq!(second["client_id"], first["client_id"]);
     h.wait_for("sent ticket", || h.tickets()[0].1.sent_to == [url.clone()]);
 }
+
+#[cfg(feature = "webhook")]
+#[test]
+fn a_waiting_ticket_never_goes_to_another_project() {
+    let server = FakeServer::start();
+    let url = format!("{}/tickets", server.url);
+    let mut h = Harness::with(|config| config.for_testers(&url, "pk_1"));
+    h.start();
+    h.click(h.save_rect.center(), Modifiers::NONE);
+    h.comment("Only for the first project");
+    let (request, _) = server.next();
+    assert_eq!(request, "POST /tickets Bearer pk_1");
+
+    // Another app uses the same directory, and its server can be reached.
+    server.answer(201, serde_json::json!({}));
+    let mut config = Config::new("test", env!("CARGO_MANIFEST_DIR")).for_testers(&url, "pk_2");
+    config.output_dir = h.dir.clone();
+    h.ctx = egui::Context::default();
+    h.feedback = Feedback::install(&h.ctx, config);
+    h.start();
+    h.click(h.save_rect.center(), Modifiers::NONE);
+    h.comment("For the second project");
+    let (request, sent) = server.next();
+    assert_eq!(request, "POST /tickets Bearer pk_2");
+    assert_eq!(sent["ticket"]["comment"], "For the second project");
+    h.wait_for("sent ticket", || h.tickets()[1].1.sent_to == [url.clone()]);
+    assert!(h.tickets()[0].1.sent_to.is_empty());
+    assert!(server.requests.try_recv().is_err(), "nothing else was sent");
+}

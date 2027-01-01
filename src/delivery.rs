@@ -38,6 +38,8 @@ const LAST_CHANCE: Duration = Duration::from_secs(3);
 pub(crate) struct Delivery {
     /// Lets the server recognise a ticket it already has, if its answer got lost.
     client_id: String,
+    /// The only server and key it may be sent to, see [`WebhookConfig::recipient`].
+    recipient: String,
     pub sent: bool,
     /// Why the last attempt failed.
     pub error: String,
@@ -59,15 +61,22 @@ impl Delivery {
         let text = toml::to_string_pretty(self).map_err(|e| e.to_string())?;
         store::replace(dir, FILE, &text)
     }
+
+    /// Whether a ticket waits for somebody else: the directory was used with another
+    /// server or key before.
+    pub fn is_for_others(&self, recipient: &str) -> bool {
+        !self.sent && self.recipient != recipient
+    }
 }
 
 /// Hand a ticket over for sending. Its picture has to be in place by now.
-pub(crate) fn enqueue(dir: &Path) -> Result<(), String> {
+pub(crate) fn enqueue(dir: &Path, recipient: String) -> Result<(), String> {
     use std::hash::{BuildHasher as _, RandomState};
     // Each one starts from fresh random keys, which is all an id needs.
     let random = || RandomState::new().hash_one(dir);
     Delivery {
         client_id: format!("{:016x}{:016x}", random(), random()),
+        recipient,
         ..Default::default()
     }
     .write(dir)
@@ -104,6 +113,7 @@ impl Courier {
         let round = Round {
             store,
             server: Server::new(config),
+            recipient: config.recipient(),
             closing: Arc::clone(&closing),
             report: Box::new(report),
         };
@@ -135,6 +145,7 @@ impl Drop for Courier {
 struct Round {
     store: Store,
     server: Server,
+    recipient: String,
     closing: Arc<AtomicBool>,
     report: Box<dyn Fn(Result<String, String>) + Send>,
 }
@@ -185,7 +196,7 @@ impl Round {
             .into_iter()
             .filter_map(|(dir, ticket)| {
                 let delivery = Delivery::read(&dir)?;
-                Some((dir, ticket, delivery))
+                (!delivery.is_for_others(&self.recipient)).then_some((dir, ticket, delivery))
             })
             .collect();
         for (dir, ticket, delivery) in tickets.iter().filter(|(_, _, d)| !d.sent) {

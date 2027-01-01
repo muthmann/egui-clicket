@@ -227,7 +227,8 @@ let config = Config::new("my-app", env!("CARGO_MANIFEST_DIR"))
 - The dialog says where the ticket goes, and testers can leave out the picture.
 - Without a connection, a ticket waits and goes out later, also after a restart.
 - When you answer, the app shows "1 new answer" next to the Feedback button.
-- Tickets are kept in the user's data directory, not next to your code.
+- Tickets are kept in the user's data directory, not next to your code. Each address and key has a directory
+  of its own, so a ticket never goes to another project. With a new key, the list in the app starts empty.
 
 The key is part of the app, and whoever has the app can find it. Use one that allows nothing but sending
 tickets.

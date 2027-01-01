@@ -121,6 +121,26 @@ pub struct WebhookConfig {
     pub automatic: bool,
 }
 
+impl WebhookConfig {
+    /// Stands for the server and the key, so that a ticket written for one project never
+    /// goes to another. It is stored with tickets, so it must stay the same over versions.
+    pub(crate) fn recipient(&self) -> String {
+        // The name of a variable, not its value, which may be missing today.
+        let key = self.token.as_ref().or(self.token_env.as_ref());
+        let key = key.map_or("", String::as_str);
+        // 64-bit FNV-1a. The standard library does not promise a stable hash.
+        let hash = self
+            .url
+            .bytes()
+            .chain([0])
+            .chain(key.bytes())
+            .fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
+                (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
+            });
+        format!("{hash:016x}")
+    }
+}
+
 impl Default for Config {
     fn default() -> Self {
         Self {
@@ -154,20 +174,23 @@ impl Config {
     /// later if there is no connection, and your answers show up in their app.
     ///
     /// `key` is part of your app, so it must allow nothing but sending tickets. Tickets
-    /// are kept in the user's data directory instead of next to your code. Needs the
-    /// `webhook` feature.
+    /// are kept in the user's data directory instead of next to your code, in a directory
+    /// of their own for each address and key. Needs the `webhook` feature.
     pub fn for_testers(mut self, url: impl Into<String>, key: impl Into<String>) -> Self {
-        if let Some(dir) = user_data_dir() {
-            let app = self.app.replace(|c: char| !c.is_alphanumeric(), "-");
-            self.output_dir = dir.join("clicket").join(app);
-        }
-        self.webhook = Some(WebhookConfig {
+        let webhook = WebhookConfig {
             url: url.into(),
             token: Some(key.into()),
             include_screenshot: true,
             automatic: true,
             ..Default::default()
-        });
+        };
+        if let Some(dir) = user_data_dir() {
+            let app = self.app.replace(|c: char| !c.is_alphanumeric(), "-");
+            // Apps of different people can have the same name.
+            let name = format!("{app}-{}", webhook.recipient());
+            self.output_dir = dir.join("clicket").join(name);
+        }
+        self.webhook = Some(webhook);
         self
     }
 
@@ -258,7 +281,15 @@ mod tests {
         let config = Config::new("My app/2", "/code").for_testers("https://x.test", "pk");
         let dir = config.ticket_dir();
         assert!(dir.is_absolute() && !dir.starts_with("/code"), "{dir:?}");
-        assert!(dir.ends_with("clicket/My-app-2"), "{dir:?}");
+        assert!(
+            dir.ends_with("clicket/My-app-2-630932a4384df071"),
+            "{dir:?}"
+        );
+        // Another project or server never gets to see them.
+        for (url, key) in [("https://x.test", "pk2"), ("https://y.test", "pk")] {
+            let other = Config::new("My app/2", "/code").for_testers(url, key);
+            assert_ne!(other.ticket_dir(), dir);
+        }
         let webhook = config.webhook.unwrap();
         assert!(webhook.automatic && webhook.include_screenshot);
         // The key is only ever set in code.

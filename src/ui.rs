@@ -175,10 +175,12 @@ impl UiState {
             .is_none_or(|at| self.panel_open && at.elapsed() >= RELOAD_INTERVAL);
         if due {
             self.loaded = self.store.load();
-            if self.automatic().is_some() {
+            if let Some(server) = self.automatic() {
+                let recipient = server.recipient();
                 let dirs = self.loaded.tickets.iter().map(|(dir, _)| dir);
                 self.deliveries = dirs
                     .filter_map(|dir| Some((dir.clone(), Delivery::read(dir)?)))
+                    .filter(|(_, delivery)| !delivery.is_for_others(&recipient))
                     .collect();
             }
             self.loaded_at = Some(Instant::now());
@@ -526,6 +528,7 @@ impl UiState {
         let id = ticket.id;
         let images = draft.images.take().filter(|_| draft.with_picture);
         let waker = self.courier.as_ref().and_then(Courier::waker);
+        let recipient = self.automatic().map(WebhookConfig::recipient);
         self.spawn(ctx, move || {
             let with = if images.is_some() {
                 ""
@@ -541,7 +544,7 @@ impl UiState {
                 }
             });
             if let Some(waker) = waker {
-                delivery::enqueue(&dir)?;
+                delivery::enqueue(&dir, recipient.unwrap_or_default())?;
                 // The receiver is only gone when the app is closing.
                 let _ = waker.send(());
             }
