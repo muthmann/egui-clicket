@@ -716,8 +716,14 @@ fn a_ticket_from_before_closing_the_app_is_sent_on_the_next_start() {
     server.answer(507, serde_json::json!({"error": "This project is full."}));
     h.start();
     h.click(h.save_rect.center(), Modifiers::NONE);
-    h.comment("Sits too low");
+    h.comment(&"ä".repeat(10_050));
     let (_, first) = server.next();
+    let comment = first["ticket"]["comment"].as_str().unwrap();
+    assert_eq!(
+        comment.chars().count(),
+        10_000,
+        "servers refuse longer ones"
+    );
     let delivery = h.tickets()[0].0.join("delivery.toml");
     h.wait_for("reason", || {
         std::fs::read_to_string(&delivery).is_ok_and(|t| t.contains("This project is full."))

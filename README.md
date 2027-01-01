@@ -250,7 +250,7 @@ it; on macOS, the `.dSYM` directory, which needs `split-debuginfo = "packed"`.
 <summary>What the server has to do</summary>
 
 It gets the same `POST` as above, plus a `client_id`. The same `client_id` twice is the same ticket: its
-first answer got lost. All fields of the answer are optional:
+first answer got lost. Comments have up to 10,000 characters, pictures up to 4 MB and 3840 pixels a side. All fields of the answer are optional:
 
 | Field | Meaning |
 |---|---|

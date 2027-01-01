@@ -28,6 +28,9 @@ use crate::{
 
 /// How often the open list looks for changes made by an agent.
 const RELOAD_INTERVAL: Duration = Duration::from_secs(2);
+/// Characters in a comment that is sent by itself. A server may refuse longer ones, and
+/// nobody would know while typing.
+const MAX_COMMENT: usize = 10_000;
 const TOAST_TIME: Duration = Duration::from_secs(5);
 
 struct Draft {
@@ -536,12 +539,13 @@ impl UiState {
                 " without a screenshot"
             };
             let pictures = images.map_or(Ok(()), |(window, element)| {
-                element.save(dir.join(ELEMENT_IMAGE))?;
+                let path = dir.join(ELEMENT_IMAGE);
                 // The whole window is only of use next to the code.
-                match &waker {
-                    Some(_) => Ok(()),
-                    None => window.save(dir.join(WINDOW_IMAGE)),
+                if waker.is_some() {
+                    return Ok(std::fs::write(path, screenshot::png_to_send(element)?)?);
                 }
+                element.save(path)?;
+                window.save(dir.join(WINDOW_IMAGE))
             });
             if let Some(waker) = waker {
                 delivery::enqueue(&dir, recipient.unwrap_or_default())?;
@@ -656,6 +660,7 @@ fn dialog(
                 .hint_text("What should change?")
                 .return_key(KeyboardShortcut::new(Modifiers::SHIFT, Key::Enter))
                 .desired_rows(3)
+                .char_limit(server.map_or(usize::MAX, |_| MAX_COMMENT))
                 .desired_width(f32::INFINITY)
                 .show(ui);
             fill_empty_last_row(ui.ctx(), text_id, &text.galley);
