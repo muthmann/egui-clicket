@@ -1,5 +1,5 @@
-//! Sending a ticket somewhere else. Only ever done for one ticket at a time,
-//! after a click on its button.
+//! Sending a ticket somewhere else: after a click on its button, or by itself in an app
+//! for testers (see `delivery`).
 
 use std::{
     io::Write as _,
@@ -9,7 +9,7 @@ use std::{
 
 use crate::{
     config::{GithubConfig, GitlabConfig, WebhookConfig},
-    ticket::{ELEMENT_IMAGE, Ticket, shorten},
+    ticket::{ELEMENT_IMAGE, Status, Ticket, shorten},
 };
 
 /// Browsers, GitHub and GitLab reject much longer addresses.
@@ -187,48 +187,175 @@ fn run(mut command: Command, input: &str) -> Result<String, String> {
     }
 }
 
-#[cfg(feature = "webhook")]
+/// What a server said to a ticket. Everything in it is optional for the server.
+pub(crate) struct Answer {
+    /// The address of what it created, or else its own.
+    pub target: String,
+    pub number: Option<u32>,
+    /// Where to ask for the [`State`], and the secret to do it with.
+    pub status_url: Option<String>,
+    pub receipt: Option<String>,
+}
+
+/// How far the team is with a ticket.
+#[derive(serde::Deserialize)]
+pub(crate) struct State {
+    pub status: Status,
+    #[serde(default)]
+    pub note: String,
+}
+
+#[cfg_attr(not(feature = "webhook"), allow(dead_code))]
+pub(crate) enum Failure {
+    /// Worth another try soon.
+    Unreachable(String),
+    /// The server got the request and does not want it.
+    Refused(String),
+}
+
+impl From<Failure> for String {
+    fn from(failure: Failure) -> Self {
+        match failure {
+            Failure::Unreachable(e) | Failure::Refused(e) => e,
+        }
+    }
+}
+
+/// Send one ticket and return the address of what was created.
 pub(crate) fn webhook(
     config: &WebhookConfig,
     ticket: &Ticket,
     dir: &Path,
 ) -> Result<String, String> {
-    use base64::Engine as _;
+    Ok(Server::new(config).post(ticket, dir, None)?.target)
+}
 
-    check_url(&config.url)?;
-    let mut payload = serde_json::json!({
-        "ticket": ticket,
-        "markdown": ticket.to_markdown(None),
-    });
-    if config.include_screenshot
-        && let Ok(png) = std::fs::read(dir.join(ELEMENT_IMAGE))
-    {
-        payload["element_png_base64"] =
-            base64::engine::general_purpose::STANDARD.encode(png).into();
-    }
-    let agent = ureq::Agent::new_with_config(
-        ureq::Agent::config_builder()
+pub(crate) struct Server {
+    #[cfg(feature = "webhook")]
+    config: WebhookConfig,
+    #[cfg(feature = "webhook")]
+    agent: ureq::Agent,
+}
+
+#[cfg(feature = "webhook")]
+impl Server {
+    pub fn new(config: &WebhookConfig) -> Self {
+        let agent = ureq::Agent::config_builder()
             .timeout_global(Some(std::time::Duration::from_secs(20)))
-            .build(),
-    );
-    let mut request = agent.post(&config.url);
-    if let Some(name) = &config.token_env {
-        let token = std::env::var(name).map_err(|_| format!("{name} is not set"))?;
-        request = request.header("Authorization", format!("Bearer {token}"));
+            // The reason is in the body.
+            .http_status_as_error(false)
+            .build();
+        Self {
+            config: config.clone(),
+            agent: ureq::Agent::new_with_config(agent),
+        }
     }
-    let mut response = request.send_json(&payload).map_err(|e| e.to_string())?;
-    // A server may answer with the address of what it created.
-    let created = response
-        .body_mut()
-        .read_json::<serde_json::Value>()
-        .ok()
-        .and_then(|v| v.get("url")?.as_str().map(str::to_owned));
-    Ok(created.unwrap_or_else(|| config.url.split('?').next().unwrap_or_default().to_owned()))
+
+    /// The same `client_id` twice asks the server to keep only one ticket.
+    pub fn post(
+        &self,
+        ticket: &Ticket,
+        dir: &Path,
+        client_id: Option<&str>,
+    ) -> Result<Answer, Failure> {
+        use base64::Engine as _;
+
+        let config = &self.config;
+        check_url(&config.url).map_err(Failure::Refused)?;
+        let mut payload = serde_json::json!({
+            "ticket": ticket,
+            "markdown": ticket.to_markdown(None),
+        });
+        if let Some(id) = client_id {
+            payload["client_id"] = id.into();
+        }
+        if config.include_screenshot
+            && let Ok(png) = std::fs::read(dir.join(ELEMENT_IMAGE))
+        {
+            payload["element_png_base64"] =
+                base64::engine::general_purpose::STANDARD.encode(png).into();
+        }
+        let mut request = self.agent.post(&config.url);
+        let token = match (&config.token, &config.token_env) {
+            (Some(token), _) => Some(token.clone()),
+            (None, Some(name)) => Some(
+                std::env::var(name).map_err(|_| Failure::Refused(format!("{name} is not set")))?,
+            ),
+            (None, None) => None,
+        };
+        if let Some(token) = token {
+            request = request.header("Authorization", format!("Bearer {token}"));
+        }
+        // Any answer will do, also none.
+        let answer = read(request.send_json(&payload))?;
+        let text = |name: &str| Some(answer.get(name)?.as_str()?.to_owned());
+        Ok(Answer {
+            target: text("url")
+                .unwrap_or_else(|| config.url.split('?').next().unwrap_or_default().to_owned()),
+            number: answer
+                .get("number")
+                .and_then(|n| n.as_u64()?.try_into().ok()),
+            status_url: text("status_url"),
+            receipt: text("receipt"),
+        })
+    }
+
+    pub fn state(&self, url: &str, receipt: &str) -> Result<State, Failure> {
+        check_url(url).map_err(Failure::Refused)?;
+        let request = self
+            .agent
+            .get(url)
+            .header("Authorization", format!("Bearer {receipt}"));
+        serde_json::from_value(read(request.call())?).map_err(|e| Failure::Refused(e.to_string()))
+    }
+}
+
+/// The JSON of a successful answer, `Null` if it has none.
+#[cfg(feature = "webhook")]
+fn read(
+    response: Result<ureq::http::Response<ureq::Body>, ureq::Error>,
+) -> Result<serde_json::Value, Failure> {
+    let unreachable = |e| Failure::Unreachable(format!("no connection to the server ({e})"));
+    let mut response = response.map_err(unreachable)?;
+    let status = response.status();
+    let body = response.body_mut().read_to_string().map_err(unreachable)?;
+    let body: serde_json::Value = serde_json::from_str(&body).unwrap_or_default();
+    if status.is_success() {
+        return Ok(body);
+    }
+    let reason = body.get("error").and_then(|e| e.as_str());
+    let message = reason.map_or_else(|| status.to_string(), |r| shorten(r, 200));
+    if status.is_server_error() && reason.is_none()
+        || matches!(status.as_u16(), 408 | 429 | 500 | 503)
+    {
+        Err(Failure::Unreachable(message))
+    } else {
+        Err(Failure::Refused(message))
+    }
 }
 
 #[cfg(not(feature = "webhook"))]
-pub(crate) fn webhook(_: &WebhookConfig, _: &Ticket, _: &Path) -> Result<String, String> {
-    Err("this build has no server support; enable the `webhook` feature of egui-clicket".into())
+impl Server {
+    const MISSING: &str =
+        "this build has no server support; enable the `webhook` feature of egui-clicket";
+
+    pub fn new(_: &WebhookConfig) -> Self {
+        Self {}
+    }
+
+    pub fn post(&self, _: &Ticket, _: &Path, _: Option<&str>) -> Result<Answer, Failure> {
+        Err(Failure::Refused(Self::MISSING.into()))
+    }
+
+    pub fn state(&self, _: &str, _: &str) -> Result<State, Failure> {
+        Err(Failure::Refused(Self::MISSING.into()))
+    }
+}
+
+/// The part of an address that says who gets the ticket.
+pub(crate) fn host(url: &str) -> &str {
+    let rest = url.split_once("://").map_or(url, |(_, rest)| rest);
+    rest.split(['/', '?', '#']).next().unwrap_or_default()
 }
 
 /// Tickets and tokens must not cross the network in the clear.
@@ -420,8 +547,7 @@ mod tests {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let config = WebhookConfig {
             url: format!("http://{}/tickets", listener.local_addr().unwrap()),
-            token_env: None,
-            include_screenshot: false,
+            ..Default::default()
         };
         let server = std::thread::spawn(move || {
             let (mut stream, _) = listener.accept().unwrap();

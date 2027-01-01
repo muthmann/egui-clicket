@@ -1,7 +1,8 @@
 //! The floating button, the dialog and the ticket list.
 
 use std::{
-    path::PathBuf,
+    collections::HashMap,
+    path::{Path, PathBuf},
     sync::{
         Arc, Mutex,
         mpsc::{Receiver, Sender, channel},
@@ -16,7 +17,8 @@ use egui::{
 };
 
 use crate::{
-    config::{Config, GithubMethod, GitlabMethod},
+    config::{Config, GithubMethod, GitlabMethod, WebhookConfig},
+    delivery::{self, Courier, Delivery},
     lock,
     picker::{Mode, Picker, Selection, widget_id},
     screenshot, send,
@@ -26,6 +28,9 @@ use crate::{
 
 /// How often the open list looks for changes made by an agent.
 const RELOAD_INTERVAL: Duration = Duration::from_secs(2);
+/// Characters in a comment that is sent by itself. A server may refuse longer ones, and
+/// nobody would know while typing.
+const MAX_COMMENT: usize = 10_000;
 const TOAST_TIME: Duration = Duration::from_secs(5);
 
 struct Draft {
@@ -35,6 +40,8 @@ struct Draft {
     comment: String,
     preview: Option<TextureHandle>,
     images: Option<(image::RgbaImage, image::RgbaImage)>,
+    /// Testers may keep the picture to themselves.
+    with_picture: bool,
     focus: bool,
 }
 
@@ -60,6 +67,9 @@ pub(crate) struct UiState {
     config: Arc<Config>,
     store: Store,
     loaded: Loaded,
+    /// By ticket directory, for tickets that are sent on their own.
+    deliveries: HashMap<PathBuf, Delivery>,
+    courier: Option<Courier>,
     loaded_at: Option<Instant>,
     draft: Option<Draft>,
     last_kind: usize,
@@ -78,6 +88,8 @@ impl UiState {
             store: Store::new(config.ticket_dir()),
             config,
             loaded: Loaded::default(),
+            deliveries: HashMap::new(),
+            courier: None,
             loaded_at: None,
             draft: None,
             last_kind: 0,
@@ -89,12 +101,18 @@ impl UiState {
         }
     }
 
+    /// The server that gets every ticket, if there is one. It also decides on their
+    /// status then.
+    fn automatic(&self) -> Option<&WebhookConfig> {
+        self.config.webhook.as_ref().filter(|w| w.automatic)
+    }
+
     pub fn show(&mut self, ctx: &Context, picker: &Mutex<Picker>) {
         self.poll(ctx);
         let mode = {
             let mut picker = lock(picker);
             picker.own_viewport = ctx.viewport_id();
-            picker.check_screenshot_timeout(ctx);
+            picker.check_screenshot(ctx);
             if picker.mode == Mode::Composing && self.draft.is_none() {
                 self.draft = Some(self.new_draft(ctx, &picker.selection));
             }
@@ -108,6 +126,9 @@ impl UiState {
             if self.panel_open {
                 self.paint_pins(ctx);
                 shown.push(self.panel(ctx, &mut actions));
+                if !self.panel_open {
+                    self.mark_read();
+                }
             }
             if self.config.show_button {
                 shown.push(self.button(ctx, mode, &mut actions));
@@ -136,6 +157,17 @@ impl UiState {
     }
 
     fn poll(&mut self, ctx: &Context) {
+        if self.courier.is_none()
+            && let Some(server) = self.automatic()
+        {
+            let sender = self.results.0.clone();
+            let ctx = ctx.clone();
+            let report = move |result| {
+                let _ = sender.send(result);
+                ctx.request_repaint();
+            };
+            self.courier = Some(Courier::start(self.store.clone(), server, report));
+        }
         while let Ok(result) = self.results.1.try_recv() {
             self.notify(result);
             self.loaded_at = None;
@@ -146,10 +178,28 @@ impl UiState {
             .is_none_or(|at| self.panel_open && at.elapsed() >= RELOAD_INTERVAL);
         if due {
             self.loaded = self.store.load();
+            if let Some(server) = self.automatic() {
+                let recipient = server.recipient();
+                let dirs = self.loaded.tickets.iter().map(|(dir, _)| dir);
+                self.deliveries = dirs
+                    .filter_map(|dir| Some((dir.clone(), Delivery::read(dir)?)))
+                    .filter(|(_, delivery)| !delivery.is_for_others(&recipient))
+                    .collect();
+            }
             self.loaded_at = Some(Instant::now());
         }
         if self.panel_open {
             ctx.request_repaint_after(RELOAD_INTERVAL);
+        }
+    }
+
+    /// Whoever closes the list has seen the answers in it.
+    fn mark_read(&mut self) {
+        for (dir, delivery) in &mut self.deliveries {
+            if std::mem::take(&mut delivery.unread) {
+                // At worst, the answer is shown as new once more.
+                let _ = delivery::mark_read(dir);
+            }
         }
     }
 
@@ -177,7 +227,7 @@ impl UiState {
             rects = vec![area];
         }
         let images = selection.screenshot.take().map(|shot| {
-            let scale = shot.size[0] as f32 / selection.window.width.max(1.0) as f32;
+            let scale = shot.resolution()[0] as f32 / selection.window.width.max(1.0) as f32;
             screenshot::render(&shot, scale, &rects)
         });
         let preview = images.as_ref().map(|(_, element)| {
@@ -194,6 +244,7 @@ impl UiState {
             comment: String::new(),
             preview,
             images,
+            with_picture: true,
             focus: true,
         }
     }
@@ -210,9 +261,14 @@ impl UiState {
             .iter()
             .filter(|(_, t)| t.status.is_open())
             .count();
+        let count = match self.deliveries.values().filter(|d| d.unread).count() {
+            0 => format!("{open} open"),
+            1 => "1 new answer".to_owned(),
+            new => format!("{new} new answers"),
+        };
         let window = ctx.viewport_rect();
         let mut toggle_panel = false;
-        let InnerResponse { response, .. } = Area::new(Id::new("egui_clicket_button"))
+        let InnerResponse { response, .. } = Area::new(Id::unique("egui_clicket_button"))
             .order(Order::Tooltip)
             .pivot(Align2::RIGHT_BOTTOM)
             .default_pos(window.right_bottom() - vec2(16.0, 40.0))
@@ -235,7 +291,7 @@ impl UiState {
                             actions.push(Action::Pick);
                         }
                         toggle_panel = ui
-                            .selectable_label(self.panel_open, format!("{open} open"))
+                            .selectable_label(self.panel_open, count)
                             .on_hover_text("Show tickets")
                             .clicked();
                     });
@@ -248,12 +304,14 @@ impl UiState {
     }
 
     fn panel(&mut self, ctx: &Context, actions: &mut Vec<Action>) -> Option<egui::Response> {
+        let automatic = self.automatic().is_some();
         let mut open = self.panel_open;
         let show_closed = &mut self.show_closed;
         let loaded = &self.loaded;
         let config = &self.config;
+        let deliveries = &self.deliveries;
         let window = Window::new("Feedback tickets")
-            .id(Id::new("egui_clicket_panel"))
+            .id(Id::unique("egui_clicket_panel"))
             .order(Order::Tooltip)
             .open(&mut open)
             .default_width(380.0)
@@ -266,12 +324,13 @@ impl UiState {
                     .cloned()
                     .collect();
                 ui.horizontal(|ui| {
-                    if ui
-                        .add_enabled(
-                            !unfinished.is_empty(),
-                            egui::Button::new("Copy open tickets for agent"),
-                        )
-                        .clicked()
+                    if !automatic
+                        && ui
+                            .add_enabled(
+                                !unfinished.is_empty(),
+                                egui::Button::new("Copy open tickets for agent"),
+                            )
+                            .clicked()
                     {
                         actions.push(Action::CopyPrompt(unfinished));
                     }
@@ -285,14 +344,21 @@ impl UiState {
                     .tickets
                     .iter()
                     .rev()
-                    .filter(|(_, t)| *show_closed || t.status.is_open())
+                    .filter(|(dir, t)| {
+                        let unread = deliveries.get(dir).is_some_and(|d| d.unread);
+                        *show_closed || t.status.is_open() || unread
+                    })
                     .collect();
                 if visible.is_empty() {
                     ui.weak("Nothing here yet.");
                 }
                 ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
                     for (dir, ticket) in visible {
-                        ticket_row(ui, config, dir, ticket, actions);
+                        if automatic {
+                            sent_ticket_row(ui, ticket, deliveries.get(dir));
+                        } else {
+                            ticket_row(ui, config, dir, ticket, actions);
+                        }
                     }
                 });
             });
@@ -302,7 +368,7 @@ impl UiState {
 
     /// Number the elements of unfinished tickets that are on screen right now.
     fn paint_pins(&self, ctx: &Context) {
-        let rects: std::collections::HashMap<String, Rect> = ctx.viewport(|v| {
+        let rects: HashMap<String, Rect> = ctx.viewport(|v| {
             v.prev_pass
                 .widgets
                 .layers()
@@ -340,11 +406,13 @@ impl UiState {
             return;
         };
         ctx.request_repaint_after(left);
-        Area::new(Id::new("egui_clicket_toast"))
+        Area::new(Id::unique("egui_clicket_toast"))
             .order(Order::Tooltip)
             .anchor(Align2::CENTER_BOTTOM, vec2(0.0, -48.0))
             .interactable(false)
             .show(ctx, |ui| {
+                // An area lays out new text in the width of the one before.
+                ui.set_max_width(ctx.content_rect().width().min(480.0));
                 Frame::popup(ui.style()).show(ui, |ui| {
                     if toast.error {
                         ui.colored_label(ui.visuals().error_fg_color, &toast.text);
@@ -368,6 +436,11 @@ impl UiState {
             Action::TogglePanel => {
                 self.panel_open = !self.panel_open;
                 self.loaded_at = None;
+                if !self.panel_open {
+                    self.mark_read();
+                } else if let Some(waker) = self.courier.as_ref().and_then(Courier::waker) {
+                    let _ = waker.send(());
+                }
             }
             Action::Discard => {
                 self.draft = None;
@@ -456,16 +529,33 @@ impl UiState {
             Err(e) => return self.notify(Err(e)),
         };
         let id = ticket.id;
-        match draft.images.take() {
-            Some((window, element)) => self.spawn(ctx, move || {
-                window
-                    .save(dir.join(WINDOW_IMAGE))
-                    .and_then(|()| element.save(dir.join(ELEMENT_IMAGE)))
-                    .map(|()| format!("Saved ticket #{id}"))
-                    .map_err(|e| format!("Ticket #{id} is saved, but its screenshot is not: {e}"))
-            }),
-            None => self.notify(Ok(format!("Saved ticket #{id} without a screenshot"))),
-        }
+        let images = draft.images.take().filter(|_| draft.with_picture);
+        let waker = self.courier.as_ref().and_then(Courier::waker);
+        let recipient = self.automatic().map(WebhookConfig::recipient);
+        self.spawn(ctx, move || {
+            let with = if images.is_some() {
+                ""
+            } else {
+                " without a screenshot"
+            };
+            let pictures = images.map_or(Ok(()), |(window, element)| {
+                let path = dir.join(ELEMENT_IMAGE);
+                // The whole window is only of use next to the code.
+                if waker.is_some() {
+                    return Ok(std::fs::write(path, screenshot::png_to_send(element)?)?);
+                }
+                element.save(path)?;
+                window.save(dir.join(WINDOW_IMAGE))
+            });
+            if let Some(waker) = waker {
+                delivery::enqueue(&dir, recipient.unwrap_or_default())?;
+                // The receiver is only gone when the app is closing.
+                let _ = waker.send(());
+            }
+            pictures
+                .map(|()| format!("Saved ticket #{id}{with}"))
+                .map_err(|e| format!("Ticket #{id} is saved, but its screenshot is not: {e}"))
+        });
         self.last_kind = self.draft.take().map_or(0, |d| d.kind);
         self.loaded_at = None;
         let mut picker = lock(picker);
@@ -480,7 +570,7 @@ impl UiState {
         &mut self,
         ctx: &Context,
         dir: PathBuf,
-        job: impl FnOnce(&std::path::Path) -> JobResult + Send + 'static,
+        job: impl FnOnce(&Path) -> JobResult + Send + 'static,
     ) {
         self.spawn(ctx, move || {
             let target = job(&dir)?;
@@ -523,9 +613,10 @@ fn dialog(
         .map_or(ctx.viewport_rect().center(), |p| {
             p.rect.left_bottom() + vec2(0.0, 12.0)
         });
+    let server = config.webhook.as_ref().filter(|w| w.automatic);
     let window = Window::new("New feedback")
         // A new id per ticket, so each dialog opens next to its element.
-        .id(Id::new(("egui_clicket_dialog", draft.serial)))
+        .id(Id::unique(("egui_clicket_dialog", draft.serial)))
         .order(Order::Tooltip)
         .collapsible(false)
         .resizable(false)
@@ -535,6 +626,9 @@ fn dialog(
             for picked in &draft.selection.picked {
                 let element = &picked.element;
                 ui.label(RichText::new(element.title()).strong());
+                if server.is_some() {
+                    continue; // code is of no use to a tester
+                }
                 match element.main_source() {
                     Some(s) => ui.weak(format!("{}:{}", s.file, s.line)),
                     None => ui.weak("source line unknown"),
@@ -546,6 +640,9 @@ fn dialog(
                         .max_size(vec2(340.0, 140.0))
                         .corner_radius(3.0),
                 );
+                if server.is_some_and(|s| s.include_screenshot) {
+                    ui.checkbox(&mut draft.with_picture, "Send this picture");
+                }
             } else {
                 ui.weak("No screenshot available");
             }
@@ -556,34 +653,45 @@ fn dialog(
                     }
                 }
             });
-            let text_id = ui.id().with("comment");
+            let text_id = ui.scope_id().with("comment");
             let (mut save, mut next) = take_enter(ui, text_id);
             let text = egui::TextEdit::multiline(&mut draft.comment)
                 .id(text_id)
                 .hint_text("What should change?")
                 .return_key(KeyboardShortcut::new(Modifiers::SHIFT, Key::Enter))
                 .desired_rows(3)
+                .char_limit(server.map_or(usize::MAX, |_| MAX_COMMENT))
                 .desired_width(f32::INFINITY)
                 .show(ui);
             fill_empty_last_row(ui.ctx(), text_id, &text.galley);
             if std::mem::take(&mut draft.focus) {
                 ui.memory_mut(|m| m.request_focus(text_id));
             }
+            let verb = if server.is_some() { "Send" } else { "Save" };
             let ready = !draft.comment.trim().is_empty();
             let mut discard = false;
             ui.horizontal(|ui| {
                 let command = ui.ctx().format_modifiers(Modifiers::COMMAND);
                 save |= ui
-                    .add_enabled(ready, egui::Button::new("Save"))
+                    .add_enabled(ready, egui::Button::new(verb))
                     .on_hover_text("Enter")
                     .clicked();
                 next |= ui
-                    .add_enabled(ready, egui::Button::new("Save & pick next"))
+                    .add_enabled(ready, egui::Button::new(format!("{verb} & pick next")))
                     .on_hover_text(format!("{command}+Enter"))
                     .clicked();
                 discard = ui.button("Discard").clicked();
             });
-            ui.weak("Enter saves, Shift+Enter starts a new line");
+            ui.weak(format!(
+                "Enter {}s, Shift+Enter starts a new line",
+                verb.to_lowercase()
+            ));
+            if let Some(server) = server {
+                ui.weak(format!(
+                    "Goes to {} together with the texts around the element",
+                    send::host(&server.url)
+                ));
+            }
             if ready && (save || next) {
                 actions.push(Action::Save { pick_next: next });
             } else if discard {
@@ -647,7 +755,7 @@ fn fill_empty_last_row(ctx: &Context, text_id: Id, galley: &egui::Galley) {
 
 /// Explains the controls. Clicks go through to what is below.
 fn hint(ctx: &Context) {
-    Area::new(Id::new("egui_clicket_hint"))
+    Area::new(Id::unique("egui_clicket_hint"))
         .order(Order::Tooltip)
         .anchor(Align2::CENTER_BOTTOM, vec2(0.0, -12.0))
         .interactable(false)
@@ -661,14 +769,31 @@ fn hint(ctx: &Context) {
         });
 }
 
-fn ticket_row(
-    ui: &mut Ui,
-    config: &Config,
-    dir: &std::path::Path,
-    ticket: &Ticket,
-    actions: &mut Vec<Action>,
-) {
-    let pair = || (dir.to_owned(), ticket.clone());
+/// A ticket whose status is up to the people who got it.
+fn sent_ticket_row(ui: &mut Ui, ticket: &Ticket, delivery: Option<&Delivery>) {
+    let unread = delivery.is_some_and(|d| d.unread);
+    row(ui, ticket, unread, |ui| {
+        ui.label(&ticket.comment);
+        if !ticket.note.is_empty() {
+            ui.label(RichText::new(format!("Answer: {}", ticket.note)).italics());
+        }
+        let place = match delivery {
+            Some(Delivery {
+                sent: true, number, ..
+            }) => match number {
+                Some(number) => format!("The team has it as #{number}"),
+                None => "Sent".to_owned(),
+            },
+            Some(delivery) if delivery.error.is_empty() => "On its way".to_owned(),
+            Some(delivery) => format!("Not sent yet: {}", delivery.error),
+            None => "Only on this computer".to_owned(),
+        };
+        ui.weak(format!("{}. {place}", ticket.status.label()));
+    });
+}
+
+/// The status and headline of a ticket, with its details below.
+fn row(ui: &mut Ui, ticket: &Ticket, open: bool, details: impl FnOnce(&mut Ui)) {
     ui.push_id(ticket.id, |ui| {
         ui.horizontal(|ui| {
             // As high as the header next to it, which is what the dot belongs to.
@@ -687,68 +812,81 @@ fn ticket_row(
                 ticket.kind,
                 ticket.headline()
             ))
-            .id_salt("ticket")
-            .show(ui, |ui| {
-                ui.label(&ticket.comment);
-                if !ticket.note.is_empty() {
-                    ui.label(RichText::new(format!("Answer: {}", ticket.note)).italics());
+            // Opens by itself when an answer arrives.
+            .id_salt(("ticket", open))
+            .default_open(open)
+            .show(ui, details);
+        });
+    });
+}
+
+fn ticket_row(
+    ui: &mut Ui,
+    config: &Config,
+    dir: &Path,
+    ticket: &Ticket,
+    actions: &mut Vec<Action>,
+) {
+    let pair = || (dir.to_owned(), ticket.clone());
+    row(ui, ticket, false, |ui| {
+        ui.label(&ticket.comment);
+        if !ticket.note.is_empty() {
+            ui.label(RichText::new(format!("Answer: {}", ticket.note)).italics());
+        }
+        for element in &ticket.elements {
+            let place = element
+                .main_source()
+                .map(|s| format!("  {}:{}", s.file, s.line))
+                .unwrap_or_default();
+            ui.weak(format!("{}{place}", element.title()));
+        }
+        for target in &ticket.sent_to {
+            ui.weak(format!("Sent: {target}"));
+        }
+        ui.horizontal_wrapped(|ui| {
+            for status in Status::ALL {
+                if ui
+                    .selectable_label(ticket.status == status, status.label())
+                    .clicked()
+                {
+                    actions.push(Action::SetStatus(dir.to_owned(), status));
                 }
-                for element in &ticket.elements {
-                    let place = element
-                        .main_source()
-                        .map(|s| format!("  {}:{}", s.file, s.line))
-                        .unwrap_or_default();
-                    ui.weak(format!("{}{place}", element.title()));
+            }
+        });
+        ui.horizontal_wrapped(|ui| {
+            if ui.button("Copy for agent").clicked() {
+                actions.push(Action::CopyPrompt(vec![pair()]));
+            }
+            if let Some(github) = &config.github {
+                let label = match github.method {
+                    GithubMethod::Browser => "Open as GitHub issue",
+                    GithubMethod::Gh => "Create GitHub issue",
+                };
+                if ui.button(label).on_hover_text(&github.repo).clicked() {
+                    let (dir, ticket) = pair();
+                    actions.push(Action::Github(dir, ticket));
                 }
-                for target in &ticket.sent_to {
-                    ui.weak(format!("Sent: {target}"));
+            }
+            if let Some(gitlab) = &config.gitlab {
+                let label = match gitlab.method {
+                    GitlabMethod::Browser => "Open as GitLab issue",
+                    GitlabMethod::Glab => "Create GitLab issue",
+                };
+                let target = format!("{}\n{}", gitlab.project, gitlab.url);
+                if ui.button(label).on_hover_text(target).clicked() {
+                    let (dir, ticket) = pair();
+                    actions.push(Action::Gitlab(dir, ticket));
                 }
-                ui.horizontal_wrapped(|ui| {
-                    for status in Status::ALL {
-                        if ui
-                            .selectable_label(ticket.status == status, status.label())
-                            .clicked()
-                        {
-                            actions.push(Action::SetStatus(dir.to_owned(), status));
-                        }
-                    }
-                });
-                ui.horizontal_wrapped(|ui| {
-                    if ui.button("Copy for agent").clicked() {
-                        actions.push(Action::CopyPrompt(vec![pair()]));
-                    }
-                    if let Some(github) = &config.github {
-                        let label = match github.method {
-                            GithubMethod::Browser => "Open as GitHub issue",
-                            GithubMethod::Gh => "Create GitHub issue",
-                        };
-                        if ui.button(label).on_hover_text(&github.repo).clicked() {
-                            let (dir, ticket) = pair();
-                            actions.push(Action::Github(dir, ticket));
-                        }
-                    }
-                    if let Some(gitlab) = &config.gitlab {
-                        let label = match gitlab.method {
-                            GitlabMethod::Browser => "Open as GitLab issue",
-                            GitlabMethod::Glab => "Create GitLab issue",
-                        };
-                        let target = format!("{}\n{}", gitlab.project, gitlab.url);
-                        if ui.button(label).on_hover_text(target).clicked() {
-                            let (dir, ticket) = pair();
-                            actions.push(Action::Gitlab(dir, ticket));
-                        }
-                    }
-                    if let Some(webhook) = &config.webhook
-                        && ui
-                            .button("Send to server")
-                            .on_hover_text(&webhook.url)
-                            .clicked()
-                    {
-                        let (dir, ticket) = pair();
-                        actions.push(Action::Webhook(dir, ticket));
-                    }
-                });
-            });
+            }
+            if let Some(webhook) = &config.webhook
+                && ui
+                    .button("Send to server")
+                    .on_hover_text(&webhook.url)
+                    .clicked()
+            {
+                let (dir, ticket) = pair();
+                actions.push(Action::Webhook(dir, ticket));
+            }
         });
     });
 }

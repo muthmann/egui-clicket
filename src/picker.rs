@@ -2,7 +2,10 @@
 
 use std::{
     collections::HashMap,
-    sync::{Arc, Mutex},
+    sync::{
+        Arc, Mutex,
+        mpsc::{self, Receiver},
+    },
     time::{Duration, Instant},
 };
 
@@ -40,9 +43,6 @@ pub(crate) enum Mode {
     Composing,
 }
 
-/// Tells our screenshots apart from ones the host app asked for.
-struct ScreenshotMarker;
-
 /// One widget under the pointer.
 #[derive(Clone, Debug)]
 struct Candidate {
@@ -79,6 +79,9 @@ pub(crate) struct Selection {
 pub(crate) struct Picker {
     pub mode: Mode,
     pub selection: Selection,
+    /// Delivers the screenshot of the current capture. Every capture gets a new
+    /// channel, so a late answer to an abandoned one is dropped.
+    screenshot: Option<Receiver<Arc<ColorImage>>>,
     /// Layers and rectangles of our own UI, which can be clicked while picking.
     pub own_layers: Vec<LayerId>,
     pub own_rects: Vec<Rect>,
@@ -111,6 +114,7 @@ impl Picker {
         Self {
             mode: Mode::Idle,
             selection: Selection::default(),
+            screenshot: None,
             own_layers: Vec::new(),
             own_rects: Vec::new(),
             own_viewport: ViewportId::ROOT,
@@ -161,10 +165,14 @@ impl Picker {
         self.filter.add_code(&mut element.source);
     }
 
-    /// Continue without a picture if none arrives.
-    pub fn check_screenshot_timeout(&mut self, ctx: &Context) {
+    /// Open the dialog once the picture is there, or without one if none arrives.
+    pub fn check_screenshot(&mut self, ctx: &Context) {
         if let Mode::Capturing { since, .. } = self.mode {
-            if since.elapsed() > SCREENSHOT_TIMEOUT {
+            let image = self.screenshot.as_ref().and_then(|s| s.try_recv().ok());
+            if image.is_some() {
+                self.selection.screenshot = image;
+                self.compose(ctx);
+            } else if since.elapsed() > SCREENSHOT_TIMEOUT {
                 self.compose(ctx);
             } else {
                 ctx.request_repaint_after(Duration::from_millis(100));
@@ -174,6 +182,7 @@ impl Picker {
 
     fn compose(&mut self, ctx: &Context) {
         self.mode = Mode::Composing;
+        self.screenshot = None;
         self.release_accesskit(ctx);
         if self.selection.viewport != self.own_viewport {
             ctx.send_viewport_cmd_to(self.own_viewport, ViewportCommand::Focus);
@@ -203,19 +212,8 @@ impl Picker {
 
     fn on_input(&mut self, ctx: &Context, raw: &mut egui::RawInput) {
         let viewport = raw.viewport_id;
-        let mut screenshot = None;
         let mut toggle = false;
         raw.events.retain(|event| match event {
-            Event::Screenshot {
-                user_data, image, ..
-            } if user_data
-                .data
-                .as_ref()
-                .is_some_and(|d| d.is::<ScreenshotMarker>()) =>
-            {
-                screenshot = Some(Arc::clone(image));
-                false
-            }
             Event::Key {
                 key,
                 pressed: true,
@@ -231,12 +229,6 @@ impl Picker {
             _ => true,
         });
 
-        if let Some(image) = screenshot
-            && matches!(self.mode, Mode::Capturing { .. })
-        {
-            self.selection.screenshot = Some(image);
-            self.compose(ctx);
-        }
         if toggle {
             match self.mode {
                 Mode::Idle => self.start(ctx),
@@ -328,9 +320,15 @@ impl Picker {
                 if viewport == self.selection.viewport && !*requested =>
             {
                 *requested = true;
-                ctx.send_viewport_cmd(ViewportCommand::Screenshot(egui::UserData::new(
-                    ScreenshotMarker,
-                )));
+                let (sender, receiver) = mpsc::channel();
+                self.screenshot = Some(receiver);
+                let context = ctx.clone();
+                let dialog = self.own_viewport;
+                ctx.request_screenshot(move |image| {
+                    // The receiver is gone if we stopped waiting.
+                    let _ = sender.send(image);
+                    context.request_repaint_of(dialog);
+                });
                 ctx.request_repaint();
             }
             _ => {}

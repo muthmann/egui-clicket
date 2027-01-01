@@ -117,11 +117,15 @@ fn read(dir: &Path) -> Result<Ticket, String> {
     toml::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// Write through a temporary file: a reader never sees half a ticket.
 fn write(dir: &Path, ticket: &Ticket) -> Result<(), String> {
-    let path = dir.join(TICKET_FILE);
-    let temp = dir.join(".ticket.tmp");
     let text = toml::to_string_pretty(ticket).map_err(|e| e.to_string())?;
+    replace(dir, TICKET_FILE, &text)
+}
+
+/// Write through a temporary file: a reader never sees half a ticket.
+pub(crate) fn replace(dir: &Path, name: &str, text: &str) -> Result<(), String> {
+    let path = dir.join(name);
+    let temp = dir.join(format!(".{name}.tmp"));
     fs::write(&temp, text)
         .and_then(|()| fs::rename(&temp, &path))
         .map_err(|e| format!("{}: {e}", path.display()))

@@ -14,7 +14,7 @@ ready for you, your team on GitHub or GitLab, or your coding agent.
 [![crates.io](https://img.shields.io/crates/v/egui-clicket?color=FF5C35)](https://crates.io/crates/egui-clicket)
 [![docs.rs](https://img.shields.io/docsrs/egui-clicket)](https://docs.rs/egui-clicket)
 [![CI](https://github.com/muthmann/egui-clicket/actions/workflows/ci.yml/badge.svg)](https://github.com/muthmann/egui-clicket/actions/workflows/ci.yml)
-[![egui 0.35](https://img.shields.io/badge/egui-0.35-FF5C35)](https://github.com/emilk/egui)
+[![egui 0.38](https://img.shields.io/badge/egui-0.38-FF5C35)](https://github.com/emilk/egui)
 [![MIT license](https://img.shields.io/badge/license-MIT-FF5C35)](LICENSE)
 
 <img src="assets/demo.webp" alt="Picking a button with a typo, writing a comment, and the saved ticket pinned to the button" width="860">
@@ -43,7 +43,8 @@ Screenshot (element): `feedback/0001/element.png`
 - **Finds the right line.** Shared helpers are recognised, so you get the code that called
   `primary_button`, not the helper every button goes through.
 - **Safe to click.** While you pick, your app sees no clicks and no keys. Picking "Delete" deletes nothing.
-- **Local first.** Tickets are plain files next to your code. Nothing leaves your machine by itself.
+- **Local first.** Tickets are plain files next to your code. Nothing leaves your machine by itself, unless you
+  [set it up for testers](#get-tickets-from-your-testers).
 - **Fits your tracker.** One click turns a ticket into a GitHub or GitLab issue, also on
   [your own GitLab server](#send-tickets-to-github-gitlab-or-your-own-server).
 - **Made for coding agents.** Say "work through the open tickets" and watch them turn to done in the running app.
@@ -84,7 +85,10 @@ impl MyApp {
 }
 ```
 
-Version 0.1 works with egui 0.35.
+| egui | egui-clicket |
+|---|---|
+| 0.38 | 0.2 |
+| 0.35 | 0.1 |
 
 ### Keep it out of your releases
 
@@ -207,6 +211,58 @@ include_screenshot = false
 
 The server receives `{"ticket": …, "markdown": "…", "element_png_base64": "…"}` as a `POST` and may answer
 with `{"url": "…"}`, which is stored in the ticket.
+
+## Get tickets from your testers
+
+Testers have no code and no tracker account, and they should not need either. Give them a build that sends
+every ticket to your server by itself (needs the `webhook` cargo feature):
+
+```rust,no_run
+use egui_clicket::Config;
+
+let config = Config::new("my-app", env!("CARGO_MANIFEST_DIR"))
+    .for_testers("https://example.org/tickets", "the key of your project");
+```
+
+- The dialog says where the ticket goes, and testers can leave out the picture.
+- Without a connection, a ticket waits and goes out later, also after a restart.
+- When you answer, the app shows "1 new answer" next to the Feedback button.
+- Tickets are kept in the user's data directory, not next to your code. Each address and key has a directory
+  of its own, so a ticket never goes to another project. With a new key, the list in the app starts empty.
+
+The key is part of the app, and whoever has the app can find it. Use one that allows nothing but sending
+tickets.
+
+Tickets still name the line of code if the build keeps that information. For a fast build that does, add
+this to `Cargo.toml` and run `cargo build --profile testers`:
+
+```toml
+[profile.testers]
+inherits = "release"
+debug-assertions = true
+debug = "line-tables-only"
+```
+
+On Linux the lines are inside the program, which makes it large. On Windows, ship the `.pdb` file next to
+it; on macOS, the `.dSYM` directory, which needs `split-debuginfo = "packed"`.
+
+<details>
+<summary>What the server has to do</summary>
+
+It gets the same `POST` as above, plus a `client_id`. The same `client_id` twice is the same ticket: its
+first answer got lost. Comments have up to 10,000 characters, pictures up to 4 MB and 3840 pixels a side. All fields of the answer are optional:
+
+| Field | Meaning |
+|---|---|
+| `number` | the number your team knows the ticket by |
+| `status_url` | where the app asks for news, every five minutes and whenever the list is opened |
+| `receipt` | the bearer token for `status_url` |
+
+`status_url` answers a `GET` with `{"status": "done", "note": "…"}`. The status is `open`, `in_progress`,
+`done` or `wont_do`. An answer other than 2xx may explain itself with `{"error": "…"}`; the app shows that
+text and tries again later.
+
+</details>
 
 ## Limits
 

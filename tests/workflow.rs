@@ -21,7 +21,7 @@ use egui_clicket::{
 };
 
 const SIZE: egui::Vec2 = vec2(800.0, 600.0);
-const FEEDBACK_BUTTON: Pos2 = pos2(720.0, 545.0);
+const FEEDBACK_BUTTON: Pos2 = pos2(680.0, 543.0);
 
 fn save_button(ui: &mut egui::Ui) -> egui::Response {
     ui.button("Save")
@@ -34,10 +34,9 @@ struct Harness {
     time: f64,
     /// Whether the fake backend answers screenshot requests.
     screenshots: bool,
-    reply: Vec<Event>,
+    unanswered: Option<egui::ScreenshotCallback>,
     clicked: u32,
     keys: u32,
-    host_screenshots: u32,
     save_rect: Rect,
     name_rect: Rect,
     copied: Option<String>,
@@ -46,6 +45,10 @@ struct Harness {
 
 impl Harness {
     fn new() -> Self {
+        Self::with(|config| config)
+    }
+
+    fn with(configure: impl FnOnce(Config) -> Config) -> Self {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let dir = std::env::temp_dir().join(format!(
             "egui-clicket-test-{}-{}",
@@ -53,7 +56,7 @@ impl Harness {
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
         let ctx = egui::Context::default();
-        let mut config = Config::new("test", env!("CARGO_MANIFEST_DIR"));
+        let mut config = configure(Config::new("test", env!("CARGO_MANIFEST_DIR")));
         config.output_dir = dir.clone();
         let feedback = Feedback::install(&ctx, config);
         let mut this = Self {
@@ -62,10 +65,9 @@ impl Harness {
             dir,
             time: 0.0,
             screenshots: true,
-            reply: Vec::new(),
+            unanswered: None,
             clicked: 0,
             keys: 0,
-            host_screenshots: 0,
             save_rect: Rect::NOTHING,
             name_rect: Rect::NOTHING,
             copied: None,
@@ -77,7 +79,6 @@ impl Harness {
 
     fn frame(&mut self, mut events: Vec<Event>) {
         self.time += 0.05;
-        events.append(&mut self.reply);
         let modifiers = events
             .iter()
             .find_map(|e| match e {
@@ -87,15 +88,15 @@ impl Harness {
                 _ => None,
             })
             .unwrap_or_default();
+        events.insert(0, Event::ModifiersChanged(modifiers));
         let input = RawInput {
             screen_rect: Some(Rect::from_min_size(Pos2::ZERO, SIZE)),
             time: Some(self.time),
-            modifiers,
             events,
             ..Default::default()
         };
         let (ctx, feedback) = (self.ctx.clone(), self.feedback.clone());
-        let output = ctx.run_ui(input, |ui| {
+        let mut output = ctx.run_ui(input, |ui| {
             feedback.show(ui.ctx());
             ui.heading("Settings");
             let save = save_button(ui);
@@ -109,10 +110,10 @@ impl Harness {
                         event,
                         Event::Key { pressed: true, .. } | Event::Text(_)
                     ));
-                    self.host_screenshots += u32::from(matches!(event, Event::Screenshot { .. }));
                 }
             });
         });
+        output.textures_delta.clear(); // nothing is painted here
         self.accessibility = output.platform_output.accesskit_update;
         for command in output.platform_output.commands {
             if let egui::OutputCommand::CopyText(text) = command {
@@ -120,17 +121,16 @@ impl Harness {
             }
         }
         for command in &output.viewport_output[&ViewportId::ROOT].commands {
-            if let ViewportCommand::Screenshot(user_data) = command
-                && self.screenshots
-            {
-                self.reply.push(Event::Screenshot {
-                    viewport_id: ViewportId::ROOT,
-                    user_data: user_data.clone(),
-                    image: Arc::new(egui::ColorImage::filled(
-                        [1600, 1200],
-                        egui::Color32::DARK_GRAY,
-                    )),
-                });
+            let ViewportCommand::Screenshot(callback) = command else {
+                continue;
+            };
+            if self.screenshots {
+                callback.clone().complete(Arc::new(egui::ColorImage::filled(
+                    [1600, 1200],
+                    egui::Color32::DARK_GRAY,
+                )));
+            } else {
+                self.unanswered = Some(callback.clone());
             }
         }
     }
@@ -189,7 +189,10 @@ impl Harness {
     /// Where the element with this text is, from the last frame's accessibility tree.
     fn find(&self, label: &str) -> Pos2 {
         let update = self.accessibility.as_ref().expect("accessibility is on");
-        let node = update.nodes.iter().find(|(_, n)| n.label() == Some(label));
+        let node = update.nodes.iter().find(|(_, n)| {
+            // Plain text is a value, the caption of a button is a label.
+            n.label() == Some(label) || n.value() == Some(label)
+        });
         let bounds = node.and_then(|(_, n)| n.bounds()).expect(label);
         let center = |a: f64, b: f64| ((a + b) / 2.0) as f32;
         pos2(center(bounds.x0, bounds.x1), center(bounds.y0, bounds.y1))
@@ -226,7 +229,6 @@ fn a_click_becomes_a_ticket_and_never_reaches_the_app() {
 
     assert_eq!(h.clicked, 0, "the app must not see the click");
     assert_eq!(h.keys, 0, "the app must not see shortcut or typing");
-    assert_eq!(h.host_screenshots, 0, "the screenshot was ours");
 
     let (dir, ticket) = h.tickets().remove(0);
     assert_eq!((ticket.id, ticket.status), (1, Status::Open));
@@ -340,12 +342,35 @@ fn missing_screenshot_does_not_block_the_ticket() {
 #[test]
 fn screenshots_of_the_app_are_left_alone() {
     let mut h = Harness::new();
-    h.frame(vec![Event::Screenshot {
-        viewport_id: ViewportId::ROOT,
-        user_data: Default::default(),
-        image: Arc::new(egui::ColorImage::filled([1, 1], egui::Color32::BLACK)),
-    }]);
-    assert_eq!(h.host_screenshots, 1);
+    let taken = Arc::new(AtomicU32::new(0));
+    let counter = Arc::clone(&taken);
+    h.ctx.request_screenshot(move |_| {
+        counter.fetch_add(1, Ordering::Relaxed);
+    });
+    h.idle(2);
+    assert_eq!(taken.load(Ordering::Relaxed), 1);
+    assert!(h.tickets().is_empty());
+}
+
+/// An answer that comes after the timeout must not end up in the next ticket.
+#[test]
+fn late_screenshots_are_dropped() {
+    let mut h = Harness::new();
+    h.screenshots = false;
+    h.start();
+    let save = h.save_rect.center();
+    h.click(save, Modifiers::NONE);
+    h.idle(2);
+    std::thread::sleep(Duration::from_millis(2100));
+    h.idle(2);
+    let late = h.unanswered.take().expect("a screenshot was requested");
+    late.complete(Arc::new(egui::ColorImage::filled(
+        [1600, 1200],
+        egui::Color32::RED,
+    )));
+    h.comment("Too late");
+    let (dir, _) = h.tickets().remove(0);
+    assert!(!dir.join(ELEMENT_IMAGE).exists());
 }
 
 #[test]
@@ -378,13 +403,11 @@ fn picking_works_in_a_second_window() {
     let mut h = Harness::new();
     let child = ViewportId::from_hash_of("histogram");
     let mut time = 100.0;
-    let mut reply = Vec::new();
     let mut captured = false;
     let mut child_clicked = false;
     let mut button = Rect::NOTHING;
     let ctx = h.ctx.clone();
-    let mut frame = |mut events: Vec<Event>| {
-        events.append(&mut reply);
+    let mut frame = |events: Vec<Event>| {
         time += 0.05;
         let info = egui::ViewportInfo {
             title: Some("Histogram".into()),
@@ -400,20 +423,20 @@ fn picking_works_in_a_second_window() {
             events,
             ..Default::default()
         };
-        let output = ctx.run_ui(input, |ui| {
+        let mut output = ctx.run_ui(input, |ui| {
             let response = ui.button("Log scale");
             child_clicked |= response.clicked();
             button = response.rect;
         });
+        output.textures_delta.clear();
         for viewport in output.viewport_output.values() {
             for command in &viewport.commands {
-                if let ViewportCommand::Screenshot(data) = command {
+                if let ViewportCommand::Screenshot(callback) = command {
                     captured = true;
-                    reply.push(Event::Screenshot {
-                        viewport_id: child,
-                        user_data: data.clone(),
-                        image: Arc::new(egui::ColorImage::filled([300, 200], egui::Color32::BLACK)),
-                    });
+                    callback.clone().complete(Arc::new(egui::ColorImage::filled(
+                        [300, 200],
+                        egui::Color32::BLACK,
+                    )));
                 }
             }
         }
@@ -529,4 +552,218 @@ fn choosing_a_kind_keeps_the_cursor_in_the_comment() {
     h.comment("long");
     let ticket = h.tickets().remove(0).1;
     assert_eq!((&*ticket.kind, &*ticket.comment), ("Wording", "Too long"));
+}
+
+/// A stand-in for the ticket server: notes every request, answers with what it is told.
+#[cfg(feature = "webhook")]
+struct FakeServer {
+    url: String,
+    /// Status code and body.
+    answer: Arc<std::sync::Mutex<(u16, String)>>,
+    /// Request line with the token, and the body.
+    requests: std::sync::mpsc::Receiver<(String, serde_json::Value)>,
+}
+
+#[cfg(feature = "webhook")]
+impl FakeServer {
+    fn start() -> Self {
+        use std::io::{BufRead as _, BufReader, Read as _, Write as _};
+
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let answer = Arc::new(std::sync::Mutex::new((503, String::new())));
+        let (sender, requests) = std::sync::mpsc::channel();
+        let answers = Arc::clone(&answer);
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let mut stream = stream.unwrap();
+                let mut reader = BufReader::new(stream.try_clone().unwrap());
+                let mut first = String::new();
+                reader.read_line(&mut first).unwrap();
+                let (mut token, mut length) = (String::new(), 0);
+                loop {
+                    let mut line = String::new();
+                    reader.read_line(&mut line).unwrap();
+                    match line.trim().split_once(": ") {
+                        Some((name, v)) if name.eq_ignore_ascii_case("authorization") => {
+                            token = v.to_owned();
+                        }
+                        Some((name, v)) if name.eq_ignore_ascii_case("content-length") => {
+                            length = v.parse().unwrap();
+                        }
+                        Some(_) => {}
+                        None => break,
+                    }
+                }
+                let mut body = vec![0; length];
+                reader.read_exact(&mut body).unwrap();
+                let (status, answer) = answers.lock().unwrap().clone();
+                write!(
+                    stream,
+                    "HTTP/1.1 {status} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{answer}",
+                    answer.len()
+                )
+                .unwrap();
+                let request = first.trim().trim_end_matches(" HTTP/1.1");
+                let body = serde_json::from_slice(&body).unwrap_or_default();
+                if sender.send((format!("{request} {token}"), body)).is_err() {
+                    break;
+                }
+            }
+        });
+        Self {
+            url,
+            answer,
+            requests,
+        }
+    }
+
+    fn answer(&self, status: u16, body: serde_json::Value) {
+        *self.answer.lock().unwrap() = (status, body.to_string());
+    }
+
+    fn next(&self) -> (String, serde_json::Value) {
+        self.requests
+            .recv_timeout(Duration::from_secs(20))
+            .expect("a request")
+    }
+}
+
+#[cfg(feature = "webhook")]
+#[test]
+fn a_tester_reports_offline_and_reads_the_answer_later() {
+    let server = FakeServer::start();
+    let url = format!("{}/tickets", server.url);
+    let mut h = Harness::with(|config| config.for_testers(&url, "pk_1"));
+    h.ctx.enable_accesskit();
+    h.idle(1);
+
+    h.start();
+    h.click(h.save_rect.center(), Modifiers::NONE);
+    h.idle(3);
+    h.find("Send this picture");
+    h.comment("Sits too low");
+
+    // The server is down. The ticket waits, and so does everything it needs.
+    let (request, first) = server.next();
+    assert_eq!(request, "POST /tickets Bearer pk_1");
+    assert_eq!(first["ticket"]["comment"], "Sits too low");
+    assert!(first["element_png_base64"].is_string());
+    let (dir, ticket) = h.tickets().remove(0);
+    assert_eq!(ticket.sent_to, Vec::<String>::new());
+    assert!(!dir.join(WINDOW_IMAGE).exists(), "nobody needs that one");
+
+    // Opening the list tries again, with the same id for the same ticket.
+    server.answer(
+        201,
+        serde_json::json!({
+            "url": "https://tracker.test/7",
+            "number": 7,
+            "status_url": format!("{}/state/7", server.url),
+            "receipt": "cr_1",
+        }),
+    );
+    h.idle(1);
+    h.click(h.find("1 open"), Modifiers::NONE);
+    let (request, second) = server.next();
+    assert_eq!(request, "POST /tickets Bearer pk_1");
+    assert!(second["client_id"].is_string());
+    assert_eq!(second["client_id"], first["client_id"]);
+    h.wait_for("sent ticket", || {
+        h.tickets()[0].1.sent_to == ["https://tracker.test/7"]
+    });
+
+    // From now on, the team decides what becomes of it.
+    server.answer(
+        200,
+        serde_json::json!({"status": "done", "note": "Moved it up"}),
+    );
+    h.click(h.find("1 open"), Modifiers::NONE); // close
+    h.click(h.find("1 open"), Modifiers::NONE); // and look again
+    let (request, _) = server.next();
+    assert_eq!(request, "GET /state/7 Bearer cr_1");
+    h.wait_for("answer", || h.tickets()[0].1.status == Status::Done);
+    assert_eq!(h.tickets()[0].1.note, "Moved it up");
+    let news = Instant::now();
+    loop {
+        h.idle(1);
+        let update = h.accessibility.as_ref().unwrap();
+        if update
+            .nodes
+            .iter()
+            .any(|(_, n)| n.label() == Some("1 new answer"))
+        {
+            break;
+        }
+        assert!(news.elapsed() < Duration::from_secs(20), "no news");
+    }
+    h.idle(10); // the row opens
+    h.find("Answer: Moved it up");
+
+    // Read is read.
+    h.click(h.find("1 new answer"), Modifiers::NONE);
+    h.idle(2);
+    h.find("0 open");
+    assert!(server.requests.try_recv().is_err(), "nothing else was sent");
+}
+
+#[cfg(feature = "webhook")]
+#[test]
+fn a_ticket_from_before_closing_the_app_is_sent_on_the_next_start() {
+    let server = FakeServer::start();
+    let url = format!("{}/tickets", server.url);
+    let mut h = Harness::with(|config| config.for_testers(&url, "pk_1"));
+    server.answer(507, serde_json::json!({"error": "This project is full."}));
+    h.start();
+    h.click(h.save_rect.center(), Modifiers::NONE);
+    h.comment(&"ä".repeat(10_050));
+    let (_, first) = server.next();
+    let comment = first["ticket"]["comment"].as_str().unwrap();
+    assert_eq!(
+        comment.chars().count(),
+        10_000,
+        "servers refuse longer ones"
+    );
+    let delivery = h.tickets()[0].0.join("delivery.toml");
+    h.wait_for("reason", || {
+        std::fs::read_to_string(&delivery).is_ok_and(|t| t.contains("This project is full."))
+    });
+
+    server.answer(201, serde_json::json!({}));
+    let mut config = Config::new("test", env!("CARGO_MANIFEST_DIR")).for_testers(&url, "pk_1");
+    config.output_dir = h.dir.clone();
+    h.feedback = Feedback::install(&egui::Context::default(), config);
+    h.idle(1);
+    let (_, second) = server.next();
+    assert_eq!(second["client_id"], first["client_id"]);
+    h.wait_for("sent ticket", || h.tickets()[0].1.sent_to == [url.clone()]);
+}
+
+#[cfg(feature = "webhook")]
+#[test]
+fn a_waiting_ticket_never_goes_to_another_project() {
+    let server = FakeServer::start();
+    let url = format!("{}/tickets", server.url);
+    let mut h = Harness::with(|config| config.for_testers(&url, "pk_1"));
+    h.start();
+    h.click(h.save_rect.center(), Modifiers::NONE);
+    h.comment("Only for the first project");
+    let (request, _) = server.next();
+    assert_eq!(request, "POST /tickets Bearer pk_1");
+
+    // Another app uses the same directory, and its server can be reached.
+    server.answer(201, serde_json::json!({}));
+    let mut config = Config::new("test", env!("CARGO_MANIFEST_DIR")).for_testers(&url, "pk_2");
+    config.output_dir = h.dir.clone();
+    h.ctx = egui::Context::default();
+    h.feedback = Feedback::install(&h.ctx, config);
+    h.start();
+    h.click(h.save_rect.center(), Modifiers::NONE);
+    h.comment("For the second project");
+    let (request, sent) = server.next();
+    assert_eq!(request, "POST /tickets Bearer pk_2");
+    assert_eq!(sent["ticket"]["comment"], "For the second project");
+    h.wait_for("sent ticket", || h.tickets()[1].1.sent_to == [url.clone()]);
+    assert!(h.tickets()[0].1.sent_to.is_empty());
+    assert!(server.requests.try_recv().is_err(), "nothing else was sent");
 }

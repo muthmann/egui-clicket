@@ -35,9 +35,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: rustup toolchain install 1.92 --profile minimal
+      - run: rustup toolchain install 1.95 --profile minimal
       - uses: Swatinem/rust-cache@v2
-      - run: cargo +1.92 check --all-features --locked
+      - run: cargo +1.95 check --all-features --locked
 
   # The tool does nothing in a web app, but it must not break its build.
   web:

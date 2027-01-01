@@ -7,7 +7,8 @@
 //!
 //! # Cargo features
 //!
-//! - `webhook`: send tickets as JSON to your own server
+//! - `webhook`: send tickets as JSON to your own server, also on their own from the apps
+//!   of your testers ([`Config::for_testers`])
 #![forbid(unsafe_code)]
 
 /// Compiles the examples in the README.
@@ -16,6 +17,7 @@
 struct Readme;
 
 mod config;
+mod delivery;
 mod picker;
 mod screenshot;
 mod send;

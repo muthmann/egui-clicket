@@ -7,12 +7,16 @@ const MARK: Rgba<u8> = Rgba([255, 92, 53, 255]);
 /// Surroundings kept around an element, in points. A misalignment is only
 /// visible next to its neighbours.
 const MARGIN: f32 = 48.0;
+/// A picture sent by itself may not be larger, as the person in front of the app could
+/// do nothing about a server that refuses it. This is the width of a 4K screen.
+const MAX_SIDE: u32 = 3840;
+const MAX_BYTES: usize = 4 * 1024 * 1024;
 
 /// The whole window and the part around `rects`, both with the rects outlined.
 pub(crate) fn render(shot: &ColorImage, scale: f32, rects: &[Rect]) -> (RgbaImage, RgbaImage) {
-    let [width, height] = shot.size.map(|v| v as u32);
+    let [width, height] = shot.resolution().map(|v| v as u32);
     let mut window = RgbaImage::from_fn(width, height, |x, y| {
-        let c: Color32 = shot.pixels[(y * width + x) as usize];
+        let c: Color32 = shot.pixels()[(y * width + x) as usize];
         Rgba(c.to_srgba_unmultiplied())
     });
     let thickness = (2.0 * scale).round().max(1.0) as i64;
@@ -36,6 +40,23 @@ pub(crate) fn render(shot: &ColorImage, scale: f32, rects: &[Rect]) -> (RgbaImag
     )
     .to_image();
     (window, element)
+}
+
+/// The picture as PNG, made smaller if a server could refuse it.
+pub(crate) fn png_to_send(mut image: RgbaImage) -> image::ImageResult<Vec<u8>> {
+    loop {
+        let mut png = Vec::new();
+        let (width, height) = image.dimensions();
+        if width.max(height) <= MAX_SIDE {
+            let out = &mut std::io::Cursor::new(&mut png);
+            image.write_to(out, image::ImageFormat::Png)?;
+            if png.len() <= MAX_BYTES {
+                return Ok(png);
+            }
+        }
+        let half = |side: u32| (side / 2).max(1);
+        image = image::imageops::thumbnail(&image, half(width), half(height));
+    }
 }
 
 /// Drawn just outside the rectangle, so the element itself stays untouched.
@@ -77,5 +98,24 @@ mod tests {
         let shot = ColorImage::filled([10, 10], Color32::BLACK);
         let rect = Rect::from_min_max(egui::pos2(500.0, 500.0), egui::pos2(510.0, 510.0));
         render(&shot, 1.0, &[rect]);
+    }
+
+    #[test]
+    fn pictures_to_send_are_made_smaller() {
+        let size = |image: RgbaImage| {
+            let png = png_to_send(image).unwrap();
+            assert!(png.len() <= MAX_BYTES);
+            image::load_from_memory(&png).unwrap().into_rgba8()
+        };
+        let small = RgbaImage::from_pixel(300, 200, MARK);
+        assert_eq!(size(small.clone()), small);
+        assert_eq!(size(RgbaImage::new(6016, 3384)).dimensions(), (3008, 1692));
+        // Noise cannot be compressed.
+        let mut state = 1_u32;
+        let noise = RgbaImage::from_fn(1500, 1000, |_, _| {
+            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            Rgba(state.to_be_bytes())
+        });
+        assert_eq!(size(noise).dimensions(), (750, 500));
     }
 }
