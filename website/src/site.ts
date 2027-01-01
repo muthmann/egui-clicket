@@ -32,8 +32,11 @@ const app = "https://app.clicket.dev";
 /** The inbox runs on an address of its own, which also handles accounts. */
 export const appUrls = { login: `${app}/login`, signup: `${app}/signup` };
 
-/** What every team gets for free. The server enforces the same limits. */
-export const quota = { projects: 1, tickets: 100, people: 3 };
+/**
+ * What every team gets for free. The server enforces the same limits. Tickets and megabytes
+ * count for all projects together.
+ */
+export const quota = { projects: 3, tickets: 200, megabytes: 15, people: 5 };
 
 /** From when on the terms apply. Set it once somebody has checked them, until then they are a draft. */
 export const termsDate = process.env.TERMS_DATE;

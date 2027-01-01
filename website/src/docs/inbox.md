@@ -38,9 +38,11 @@ An agent sees a ticket only after somebody in your team has released it. Read it
 its text, and it could try to mislead your agent. The agent reads and answers released tickets with a
 token of your team.
 
-## When a project is full
+## When your team has no room left
 
-It takes no new tickets until you delete some. A ticket it refuses stays on the tester's computer.
+Tickets and storage count for all projects of your team together, and closed tickets count until they are
+deleted. Without room there are no new tickets until you delete some, in any project. A ticket the inbox
+refuses stays on the tester's computer.
 
 ## Take your tickets with you, or delete them
 
