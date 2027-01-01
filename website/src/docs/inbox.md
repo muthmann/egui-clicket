@@ -44,7 +44,8 @@ It takes no new tickets until you delete some. A ticket it refuses stays on the 
 
 ## Take your tickets with you, or delete them
 
-The setup page has a download with all tickets of the project as JSON, without the pictures.
+The setup page has a download with all tickets of the project: a ZIP file with the texts as JSON and the
+pictures.
 
 You can delete a ticket, a project, the team or your account at any time. Closed tickets are deleted 90
 days after their last change. You can set between 1 and 3,650 days for each project.
