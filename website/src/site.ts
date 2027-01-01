@@ -47,6 +47,8 @@ export const operator = {
   /** Lines separated by `|`. */
   address: process.env.OPERATOR_ADDRESS?.split("|").map((line) => line.trim()),
   email: process.env.OPERATOR_EMAIL,
+  /** Optional. German law wants a second way to reach whoever offers a commercial service. */
+  phone: process.env.OPERATOR_PHONE,
 };
 
 interface Host {

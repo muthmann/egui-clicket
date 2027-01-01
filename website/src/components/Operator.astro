@@ -2,7 +2,7 @@
 /** Name and address of whoever runs the website. `PUBLISH=1` refuses to build without them. */
 import { operator } from "../site";
 
-const { name, address, email } = operator;
+const { name, address, email, phone } = operator;
 ---
 
 {
@@ -17,6 +17,12 @@ const { name, address, email } = operator;
       ))}
       <br />
       <a href={`mailto:${email}`}>{email}</a>
+      {phone && (
+        <>
+          <br />
+          <a href={`tel:${phone.replace(/[^+\d]/g, "")}`}>{phone}</a>
+        </>
+      )}
     </address>
   ) : (
     <p class="missing">

@@ -6,7 +6,7 @@ import { inboxHosts, site, websiteHost } from "../site";
 
 <Text title="Privacy" description={`What the ${site.name} website and library do with data.`}>
   <h1>Privacy</h1>
-  <p><a href="#deutsch">Deutsche Fassung</a></p>
+  <p>Version of 1 January 2027. <a href="#deutsch">Deutsche Fassung</a></p>
 
   <h2>The library</h2>
   <p>
@@ -24,9 +24,14 @@ import { inboxHosts, site, websiteHost } from "../site";
     When you open a page, the company that hosts this website, {websiteHost}, processes your
     IP address, the time, the address of the page and what your browser says about itself. This is
     needed to deliver the page and to keep the service secure. The legal basis is our legitimate
-    interest in a working website (Art. 6(1)(f) GDPR). The host processes this data on our behalf.
+    interest in a working website (Art. 6(1)(f) GDPR). The host processes this data on our behalf,
+    in a data centre near you, and keeps it only as long as it needs for that. We keep no logs of our own.
   </p>
-  <p>If you write to us, we use your message and address only to answer you.</p>
+  <p>
+    If you write to us, we use your message and address only to answer you, and delete them when they are no
+    longer needed. The legal basis is our interest in answering you (Art. 6(1)(f) GDPR), or the law if you report
+    illegal content (Art. 6(1)(c) GDPR).
+  </p>
 
   <h2>The inbox</h2>
   <p>
@@ -37,7 +42,7 @@ import { inboxHosts, site, websiteHost } from "../site";
   </p>
   <p>
     <b>Signing in with GitHub.</b> We ask GitHub for your confirmed e-mail addresses and store one of
-    them, but no name, no profile and no access to your account. GitHub learns that you sign in here. Its
+    them, but no name, no profile and no access to your account. GitHub, a US company, learns that you sign in here. Its
     own privacy policy applies there.
   </p>
   <p>
@@ -75,17 +80,34 @@ import { inboxHosts, site, websiteHost } from "../site";
     models with it. The inbox is not made for people under 16.
   </p>
   <p>
-    Some of the companies that help us are based outside the European Economic Area, for example in the
-    USA. Data goes to them only if the European Commission has recognised the protection there as adequate,
-    as with the EU-US Data Privacy Framework, or under its standard contractual clauses (Art. 45 and 46
-    GDPR). Ask us if you want a copy.
+    The companies that help us are based in the USA, and Cloudflare also has data centres in many other
+    countries. Data leaves the European Economic Area only if the European Commission has recognised the
+    protection there as adequate, as with the EU-US Data Privacy Framework, or under its standard contractual
+    clauses (Art. 45 and 46 GDPR). Ask us if you want a copy.
+  </p>
+  <p>
+    Nobody tracks you here, so a “Do Not Track” or “Global Privacy Control” setting of your browser has nothing to
+    switch off.
   </p>
 
   <h2>Your rights</h2>
   <p>
     You can ask us which data we hold about you, have it corrected, deleted or restricted, receive
-    a copy that other programs can read, and object to its use. An e-mail is enough. You can also
-    complain to a data protection authority, for example the one where you live.
+    a copy that other programs can read. An e-mail is enough. You can also complain to a data protection
+    authority, for example the one where you live.
+  </p>
+  <p>
+    <b>
+      You can object at any time, for reasons that come from your situation, when we use your data because of
+      our legitimate interest (Art. 6(1)(f) GDPR).
+    </b>
+    We then stop, unless we have compelling reasons that outweigh yours or need the data for a legal claim.
+  </p>
+
+  <h2>Changes</h2>
+  <p>
+    When something changes, we change this page and its date. If it concerns your account, we
+    also tell you by e-mail.
   </p>
 
   <h2>Who is responsible</h2>
@@ -93,6 +115,7 @@ import { inboxHosts, site, websiteHost } from "../site";
 
   <div lang="de" id="deutsch">
     <h2>Datenschutzerklärung</h2>
+    <p>Stand: 1. Januar 2027</p>
     <h3>Die Bibliothek</h3>
     <p>
       {site.name} speichert Tickets als Dateien auf deinem eigenen Rechner und sendet von sich aus nichts.
@@ -110,10 +133,13 @@ import { inboxHosts, site, websiteHost } from "../site";
       den Zeitpunkt, die Adresse der Seite und die Angaben deines Browsers über sich selbst. Das ist nötig,
       um die Seite auszuliefern und den Dienst sicher zu betreiben. Rechtsgrundlage ist unser berechtigtes
       Interesse an einer funktionierenden Webseite (Art. 6 Abs. 1 lit. f DSGVO). Der Hoster verarbeitet
-      diese Daten in unserem Auftrag.
+      diese Daten in unserem Auftrag, in einem Rechenzentrum in deiner Nähe, und speichert sie nur so lange,
+      wie er sie dafür braucht. Wir selbst führen keine Protokolle.
     </p>
     <p>
-      Schreibst du uns, verwenden wir deine Nachricht und deine Adresse nur, um dir zu antworten.
+      Schreibst du uns, verwenden wir deine Nachricht und deine Adresse nur, um dir zu antworten, und löschen
+      sie, wenn sie nicht mehr gebraucht werden. Rechtsgrundlage ist unser Interesse, dir zu antworten (Art. 6
+      Abs. 1 lit. f DSGVO), bei Meldungen rechtswidriger Inhalte das Gesetz (Art. 6 Abs. 1 lit. c DSGVO).
     </p>
     <h3>Der Posteingang</h3>
     <p>
@@ -124,8 +150,8 @@ import { inboxHosts, site, websiteHost } from "../site";
     </p>
     <p>
       <b>Anmeldung mit GitHub.</b> Wir fragen GitHub nach deinen bestätigten E-Mail-Adressen und speichern
-      eine davon, aber keinen Namen, kein Profil und keinen Zugang zu deinem Konto. GitHub erfährt, dass du
-      dich hier anmeldest. Dort gilt die Datenschutzerklärung von GitHub.
+      eine davon, aber keinen Namen, kein Profil und keinen Zugang zu deinem Konto. GitHub, ein Unternehmen in
+      den USA, erfährt, dass du dich hier anmeldest. Dort gilt die Datenschutzerklärung von GitHub.
     </p>
     <p>
       <b>Cookies.</b> Einer hält dich 30 Tage angemeldet. Ein zweiter schützt die Anmeldung mit GitHub für
@@ -165,18 +191,30 @@ import { inboxHosts, site, websiteHost } from "../site";
       trainieren damit keine KI-Modelle. Der Posteingang ist nicht für Personen unter 16 Jahren gedacht.
     </p>
     <p>
-      Einige der Unternehmen, die uns helfen, haben ihren Sitz außerhalb des Europäischen
-      Wirtschaftsraums, zum Beispiel in den USA. Daten gehen nur dann an sie, wenn die Europäische
-      Kommission das Schutzniveau dort als angemessen anerkannt hat, wie beim EU-US Data Privacy Framework,
-      oder auf Grundlage ihrer Standardvertragsklauseln (Art. 45 und 46 DSGVO). Auf Anfrage bekommst du
-      eine Kopie.
+      Die Unternehmen, die uns helfen, haben ihren Sitz in den USA. Cloudflare hat außerdem Rechenzentren in
+      vielen weiteren Ländern. Daten verlassen den Europäischen Wirtschaftsraum nur, wenn die Europäische Kommission das
+      Schutzniveau dort als angemessen anerkannt hat, wie beim EU-US Data Privacy Framework, oder auf
+      Grundlage ihrer Standardvertragsklauseln (Art. 45 und 46 DSGVO). Auf Anfrage bekommst du eine Kopie.
     </p>
     <h3>Deine Rechte</h3>
     <p>
       Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und
-      Datenübertragbarkeit sowie das Recht, der Verarbeitung zu widersprechen (Art. 15 bis 21
-      DSGVO). Eine E-Mail genügt. Du kannst dich außerdem bei einer Datenschutzaufsichtsbehörde
+      Datenübertragbarkeit (Art. 15 bis 20 DSGVO). Eine E-Mail genügt. Du kannst dich außerdem bei einer Datenschutzaufsichtsbehörde
       beschweren, zum Beispiel an deinem Wohnort (Art. 77 DSGVO).
+    </p>
+    <p>
+      <b>
+        Verwenden wir deine Daten wegen unseres berechtigten Interesses (Art. 6 Abs. 1 lit. f DSGVO), kannst du
+        dem aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen (Art. 21
+        DSGVO).
+      </b>
+      Wir hören dann damit auf, außer wir haben zwingende Gründe, die überwiegen, oder brauchen die Daten für
+      Rechtsansprüche.
+    </p>
+    <h3>Änderungen</h3>
+    <p>
+      Ändert sich etwas, ändern wir diese Seite und ihr Datum. Betrifft es dein Konto, schreiben wir dir
+      zusätzlich eine E-Mail.
     </p>
     <p>Verantwortlich ist die oben genannte Person.</p>
   </div>
