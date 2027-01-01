@@ -1,0 +1,18 @@
+---
+/** A page that is only text. */
+import Page from "./Page.astro";
+
+type Props = Parameters<typeof Page>[0];
+---
+
+<Page {...Astro.props}>
+  <div class="wrap">
+    <article class="prose"><slot /></article>
+  </div>
+</Page>
+
+<style>
+  .wrap {
+    padding-block: clamp(32px, 5vw, 64px) 96px;
+  }
+</style>

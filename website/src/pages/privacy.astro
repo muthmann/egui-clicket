@@ -1,0 +1,183 @@
+---
+import Operator from "../components/Operator.astro";
+import Text from "../layouts/Text.astro";
+import { inboxHosts, site, websiteHost } from "../site";
+---
+
+<Text title="Privacy" description={`What the ${site.name} website and library do with data.`}>
+  <h1>Privacy</h1>
+  <p><a href="#deutsch">Deutsche Fassung</a></p>
+
+  <h2>The library</h2>
+  <p>
+    {site.name} saves tickets as files on your own computer. It sends nothing by itself. When you
+    send a ticket to GitHub, GitLab or a server, that service's privacy policy applies.
+  </p>
+
+  <h2>This website</h2>
+  <p>
+    These pages use no cookies, no analytics and no content from other companies' servers. Fonts and
+    pictures come from this website. What you type into the demo on the start page stays in your
+    browser.
+  </p>
+  <p>
+    When you open a page, the company that hosts this website, {websiteHost}, processes your
+    IP address, the time, the address of the page and what your browser says about itself. This is
+    needed to deliver the page and to keep the service secure. The legal basis is our legitimate
+    interest in a working website (Art. 6(1)(f) GDPR). The host processes this data on our behalf.
+  </p>
+  <p>If you write to us, we use your message and address only to answer you.</p>
+
+  <h2>The inbox</h2>
+  <p>
+    <b>Your account.</b> We store your e-mail address and your teams, for as long as you have the
+    account. Without the address you cannot sign in. The legal basis is our contract with you (Art.
+    6(1)(b) GDPR). The others in your team see your address. If somebody
+    adds you to a team, we have your address from them.
+  </p>
+  <p>
+    <b>Signing in with GitHub.</b> We ask GitHub for your confirmed e-mail addresses and store one of
+    them, but no name, no profile and no access to your account. GitHub learns that you sign in here. Its
+    own privacy policy applies there.
+  </p>
+  <p>
+    <b>Cookies.</b> One keeps you signed in for 30 days. A second one protects the sign-in with GitHub for
+    10 minutes. Both are needed for signing in and used for nothing else, so there is no
+    cookie banner.
+  </p>
+  <p>
+    <b>Tickets.</b> They contain what testers wrote, a picture of part of the app, texts next to the
+    element and source lines. The team that owns the project decides what is collected and is
+    responsible for it. We process tickets only on its behalf, under a
+    <a href="/terms/#data-processing">data processing agreement</a>. If you sent a ticket and want to
+    see or delete it, ask the makers of the app. We help them with it. We don't pass tickets on to GitHub
+    or GitLab: somebody in the team opens a filled-in issue there in their own browser.
+  </p>
+  <p>
+    <b>Deleting.</b> You can delete tickets, projects, your team and your account yourself at any time.
+    Closed tickets are deleted 90 days after their last change, or after the time the team has set.
+  </p>
+  <p>
+    <b>Who helps us.</b> These companies work on our behalf. They process your IP address when you open
+    the inbox or your app sends a ticket, to answer it and to keep the service secure (Art. 6(1)(f) GDPR).
+  </p>
+  <ul>
+    {inboxHosts.map((host) => <li>{host.name} {host.en}</li>)}
+  </ul>
+
+  <h2>Wherever you live</h2>
+  <p>
+    Everybody gets the protection of the European General Data Protection Regulation, inside and outside
+    the European Union. If the law where you live gives you more rights, you have those too.
+  </p>
+  <p>
+    We don't sell your data, don't share it for advertising, don't build profiles and don't train AI
+    models with it. The inbox is not made for people under 16.
+  </p>
+  <p>
+    Some of the companies that help us are based outside the European Economic Area, for example in the
+    USA. Data goes to them only if the European Commission has recognised the protection there as adequate,
+    as with the EU-US Data Privacy Framework, or under its standard contractual clauses (Art. 45 and 46
+    GDPR). Ask us if you want a copy.
+  </p>
+
+  <h2>Your rights</h2>
+  <p>
+    You can ask us which data we hold about you, have it corrected, deleted or restricted, receive
+    a copy that other programs can read, and object to its use. An e-mail is enough. You can also
+    complain to a data protection authority, for example the one where you live.
+  </p>
+
+  <h2>Who is responsible</h2>
+  <Operator />
+
+  <div lang="de" id="deutsch">
+    <h2>Datenschutzerklärung</h2>
+    <h3>Die Bibliothek</h3>
+    <p>
+      {site.name} speichert Tickets als Dateien auf deinem eigenen Rechner und sendet von sich aus nichts.
+      Schickst du ein Ticket an GitHub, GitLab oder einen Server, gilt die Datenschutzerklärung des jeweiligen
+      Dienstes.
+    </p>
+    <h3>Diese Webseite</h3>
+    <p>
+      Auf diesen Seiten gibt es keine Cookies, keine Auswertung von Besuchen und keine Inhalte von Servern Dritter.
+      Schriften und Bilder liegen auf dieser Webseite. Was du in die Demo auf der Startseite
+      schreibst, bleibt in deinem Browser.
+    </p>
+    <p>
+      Beim Aufruf einer Seite verarbeitet der Hoster dieser Webseite, {websiteHost}, deine IP-Adresse,
+      den Zeitpunkt, die Adresse der Seite und die Angaben deines Browsers über sich selbst. Das ist nötig,
+      um die Seite auszuliefern und den Dienst sicher zu betreiben. Rechtsgrundlage ist unser berechtigtes
+      Interesse an einer funktionierenden Webseite (Art. 6 Abs. 1 lit. f DSGVO). Der Hoster verarbeitet
+      diese Daten in unserem Auftrag.
+    </p>
+    <p>
+      Schreibst du uns, verwenden wir deine Nachricht und deine Adresse nur, um dir zu antworten.
+    </p>
+    <h3>Der Posteingang</h3>
+    <p>
+      <b>Dein Konto.</b> Wir speichern deine E-Mail-Adresse und deine Teams, solange du das Konto hast.
+      Ohne die Adresse kannst du dich nicht anmelden. Rechtsgrundlage ist unser Vertrag mit dir (Art. 6
+      Abs. 1 lit. b DSGVO). Die anderen in deinem Team sehen deine Adresse. Nimmt dich
+      jemand in ein Team auf, haben wir deine Adresse von dieser Person.
+    </p>
+    <p>
+      <b>Anmeldung mit GitHub.</b> Wir fragen GitHub nach deinen bestätigten E-Mail-Adressen und speichern
+      eine davon, aber keinen Namen, kein Profil und keinen Zugang zu deinem Konto. GitHub erfährt, dass du
+      dich hier anmeldest. Dort gilt die Datenschutzerklärung von GitHub.
+    </p>
+    <p>
+      <b>Cookies.</b> Einer hält dich 30 Tage angemeldet. Ein zweiter schützt die Anmeldung mit GitHub für
+      10 Minuten. Beide sind für die Anmeldung nötig und dienen keinem anderen
+      Zweck, deshalb gibt es keinen Cookie-Hinweis.
+    </p>
+    <p>
+      <b>Tickets.</b> Sie enthalten, was Tester schreiben, ein Bild von einem Teil der App, Texte neben dem
+      Element und Codezeilen. Das Team, dem das Projekt gehört, entscheidet, was gesammelt wird, und ist
+      dafür verantwortlich. Wir verarbeiten Tickets nur in seinem Auftrag, auf Grundlage eines
+      <a href="/terms/#data-processing">Vertrags zur Auftragsverarbeitung</a> (auf Englisch). Hast du ein
+      Ticket geschickt und möchtest es einsehen oder löschen lassen, wende dich an die Anbieter der App. Wir
+      helfen ihnen dabei. An GitHub oder GitLab geben wir keine Tickets weiter: Jemand aus dem Team öffnet
+      dort im eigenen Browser ein ausgefülltes Issue.
+    </p>
+    <p>
+      <b>Löschen.</b> Tickets, Projekte, dein Team und dein Konto kannst du jederzeit selbst löschen.
+      Geschlossene Tickets werden 90 Tage nach der letzten Änderung gelöscht oder nach der Zeit, die das
+      Team eingestellt hat.
+    </p>
+    <p>
+      <b>Wer uns hilft.</b> Diese Unternehmen arbeiten in unserem Auftrag. Sie verarbeiten deine IP-Adresse,
+      wenn du den Posteingang öffnest oder deine App ein Ticket schickt, um die Anfrage zu beantworten und den
+      Dienst sicher zu betreiben (Art. 6 Abs. 1 lit. f DSGVO).
+    </p>
+    <ul>
+      {inboxHosts.map((host) => <li>{host.name} {host.de}</li>)}
+    </ul>
+    <h3>Egal, wo du lebst</h3>
+    <p>
+      Der Schutz der europäischen Datenschutz-Grundverordnung gilt bei uns für alle, innerhalb und
+      außerhalb der Europäischen Union. Gibt dir das Recht an deinem Wohnort mehr Rechte, hast du auch
+      diese.
+    </p>
+    <p>
+      Wir verkaufen deine Daten nicht, geben sie nicht für Werbung weiter, bilden keine Profile und
+      trainieren damit keine KI-Modelle. Der Posteingang ist nicht für Personen unter 16 Jahren gedacht.
+    </p>
+    <p>
+      Einige der Unternehmen, die uns helfen, haben ihren Sitz außerhalb des Europäischen
+      Wirtschaftsraums, zum Beispiel in den USA. Daten gehen nur dann an sie, wenn die Europäische
+      Kommission das Schutzniveau dort als angemessen anerkannt hat, wie beim EU-US Data Privacy Framework,
+      oder auf Grundlage ihrer Standardvertragsklauseln (Art. 45 und 46 DSGVO). Auf Anfrage bekommst du
+      eine Kopie.
+    </p>
+    <h3>Deine Rechte</h3>
+    <p>
+      Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und
+      Datenübertragbarkeit sowie das Recht, der Verarbeitung zu widersprechen (Art. 15 bis 21
+      DSGVO). Eine E-Mail genügt. Du kannst dich außerdem bei einer Datenschutzaufsichtsbehörde
+      beschweren, zum Beispiel an deinem Wohnort (Art. 77 DSGVO).
+    </p>
+    <p>Verantwortlich ist die oben genannte Person.</p>
+  </div>
+</Text>

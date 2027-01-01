@@ -1,0 +1,3012 @@
+{
+  "narrow": {
+    "width": 600.0,
+    "height": 450.0,
+    "elements": [
+      {
+        "title": "Unnamed element",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Unnamed element",
+              "label": "",
+              "widget_id": "9ffc11498f92f6ae",
+              "enabled": true,
+              "rect": {
+                "x": 229.0,
+                "y": 213.5,
+                "width": 332.0,
+                "height": 120.0
+              },
+              "contains": [],
+              "nearby": [
+                "Last 24 hours"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 132,
+                  "function": "chart",
+                  "shared_helper": false,
+                  "code": "let (rect, _) = ui.allocate_exact_size(size, Sense::hover());"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 102,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "chart(ui, temperature);"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Unnamed element**\n- Position: x 229 y 213.5, size 332×120 pt\n- Code: `examples/demo/app.rs:132` in `chart`\n- Line: `let (rect, _) = ui.allocate_exact_size(size, Sense::hover());`\n  - called from `examples/demo/app.rs:102` in `bed`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Last 24 hours\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-15.png",
+        "image_width": 838,
+        "image_height": 432
+      },
+      {
+        "title": "Button “Basil”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Button",
+              "label": "Basil",
+              "widget_id": "3ed06d69b02b5f39",
+              "enabled": true,
+              "rect": {
+                "x": 16.0,
+                "y": 123.0,
+                "width": 158.0,
+                "height": 32.0
+              },
+              "contains": [],
+              "nearby": [
+                "Greenhouse",
+                "Beds",
+                "Tomatoes",
+                "Chillies",
+                "Seedlings"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 83,
+                  "function": "sidebar",
+                  "shared_helper": false,
+                  "code": "if ui.add(entry).clicked() {"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 70,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.sidebar(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Button “Basil”**\n- Position: x 16 y 123, size 158×32 pt\n- Code: `examples/demo/app.rs:83` in `sidebar`\n- Line: `if ui.add(entry).clicked() {`\n  - called from `examples/demo/app.rs:70` in `ui`\n- Nearby: Greenhouse | Beds | Tomatoes | Chillies | Seedlings\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-08.png",
+        "image_width": 444,
+        "image_height": 256
+      },
+      {
+        "title": "Button “Chillies”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Button",
+              "label": "Chillies",
+              "widget_id": "c912f9618fb69bb5",
+              "enabled": true,
+              "rect": {
+                "x": 16.0,
+                "y": 163.0,
+                "width": 158.0,
+                "height": 32.0
+              },
+              "contains": [],
+              "nearby": [
+                "Greenhouse",
+                "Beds",
+                "Tomatoes",
+                "Basil",
+                "Seedlings"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 83,
+                  "function": "sidebar",
+                  "shared_helper": false,
+                  "code": "if ui.add(entry).clicked() {"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 70,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.sidebar(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Button “Chillies”**\n- Position: x 16 y 163, size 158×32 pt\n- Code: `examples/demo/app.rs:83` in `sidebar`\n- Line: `if ui.add(entry).clicked() {`\n  - called from `examples/demo/app.rs:70` in `ui`\n- Nearby: Greenhouse | Beds | Tomatoes | Basil | Seedlings\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-17.png",
+        "image_width": 444,
+        "image_height": 256
+      },
+      {
+        "title": "Button “Tomatoes”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Button",
+              "label": "Tomatoes",
+              "widget_id": "d61ac106a0ff5bf9",
+              "enabled": true,
+              "rect": {
+                "x": 16.0,
+                "y": 83.0,
+                "width": 158.0,
+                "height": 32.0
+              },
+              "contains": [],
+              "nearby": [
+                "Greenhouse",
+                "Beds",
+                "Basil",
+                "Chillies",
+                "Seedlings"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 83,
+                  "function": "sidebar",
+                  "shared_helper": false,
+                  "code": "if ui.add(entry).clicked() {"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 70,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.sidebar(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Button “Tomatoes”**\n- Position: x 16 y 83, size 158×32 pt\n- Code: `examples/demo/app.rs:83` in `sidebar`\n- Line: `if ui.add(entry).clicked() {`\n  - called from `examples/demo/app.rs:70` in `ui`\n- Nearby: Greenhouse | Beds | Basil | Chillies | Seedlings\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-19.png",
+        "image_width": 444,
+        "image_height": 256
+      },
+      {
+        "title": "Button “Seedlings”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Button",
+              "label": "Seedlings",
+              "widget_id": "e7cef27e1dcc7279",
+              "enabled": true,
+              "rect": {
+                "x": 16.0,
+                "y": 203.0,
+                "width": 158.0,
+                "height": 32.0
+              },
+              "contains": [],
+              "nearby": [
+                "Greenhouse",
+                "Beds",
+                "Tomatoes",
+                "Basil",
+                "Chillies"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 83,
+                  "function": "sidebar",
+                  "shared_helper": false,
+                  "code": "if ui.add(entry).clicked() {"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 70,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.sidebar(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Button “Seedlings”**\n- Position: x 16 y 203, size 158×32 pt\n- Code: `examples/demo/app.rs:83` in `sidebar`\n- Line: `if ui.add(entry).clicked() {`\n  - called from `examples/demo/app.rs:70` in `ui`\n- Nearby: Greenhouse | Beds | Tomatoes | Basil | Chillies\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-21.png",
+        "image_width": 444,
+        "image_height": 256
+      },
+      {
+        "title": "Label “Tomatoes”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Tomatoes",
+              "widget_id": "1f46a706da0fa058",
+              "enabled": true,
+              "rect": {
+                "x": 212.0,
+                "y": 22.0,
+                "width": 114.5,
+                "height": 30.0
+              },
+              "contains": [],
+              "nearby": [
+                "12 plants",
+                "Temperature",
+                "23.4 °C",
+                "Humidity",
+                "64 %",
+                "Soil",
+                "Moist"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 91,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "ui.label(RichText::new(name).size(26.0).strong());"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Tomatoes”**\n- Position: x 212 y 22, size 114.5×30 pt\n- Code: `examples/demo/app.rs:91` in `bed`\n- Line: `ui.label(RichText::new(name).size(26.0).strong());`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: 12 plants | Temperature | 23.4 °C | Humidity | 64 % | Soil | Moist\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-02.png",
+        "image_width": 421,
+        "image_height": 200
+      },
+      {
+        "title": "Button “Save chagnes”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Button",
+              "label": "Save chagnes",
+              "widget_id": "48dcf6f19034210f",
+              "enabled": true,
+              "rect": {
+                "x": 212.0,
+                "y": 399.5,
+                "width": 101.2,
+                "height": 27.0
+              },
+              "contains": [],
+              "nearby": [
+                "Water now"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/widgets.rs",
+                  "line": 9,
+                  "function": "primary_button",
+                  "shared_helper": true,
+                  "code": "ui.add(egui::Button::new(RichText::new(text).color(Color32::WHITE)).fill(LEAF))"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 119,
+                  "function": "controls",
+                  "shared_helper": false,
+                  "code": "if primary_button(ui, \"Save chagnes\").clicked() {"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 105,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "self.controls(ui);"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Button “Save chagnes”**\n- Position: x 212 y 399.5, size 101.2×27 pt\n- Code: `examples/demo/app.rs:119` in `controls`\n- Line: `if primary_button(ui, \"Save chagnes\").clicked() {`\n  - shared helper `examples/demo/widgets.rs:9` in `primary_button`\n  - called from `examples/demo/app.rs:105` in `bed`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Water now\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-09.png",
+        "image_width": 394,
+        "image_height": 197
+      },
+      {
+        "title": "Button “Water now”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Button",
+              "label": "Water now",
+              "widget_id": "22c6eeb8851f8f29",
+              "enabled": true,
+              "rect": {
+                "x": 323.2,
+                "y": 399.5,
+                "width": 87.4,
+                "height": 27.0
+              },
+              "contains": [],
+              "nearby": [
+                "Save chagnes"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 122,
+                  "function": "controls",
+                  "shared_helper": false,
+                  "code": "if ui.button(\"Water now\").clicked() {"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 105,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "self.controls(ui);"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Button “Water now”**\n- Position: x 323.2 y 399.5, size 87.4×27 pt\n- Code: `examples/demo/app.rs:122` in `controls`\n- Line: `if ui.button(\"Water now\").clicked() {`\n  - called from `examples/demo/app.rs:105` in `bed`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Save chagnes\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-03.png",
+        "image_width": 367,
+        "image_height": 197
+      },
+      {
+        "title": "Label “Greenhouse”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Greenhouse",
+              "widget_id": "5f7ece9c2f715e6f",
+              "enabled": true,
+              "rect": {
+                "x": 16.0,
+                "y": 16.0,
+                "width": 102.5,
+                "height": 22.0
+              },
+              "contains": [],
+              "nearby": [
+                "Beds",
+                "Tomatoes",
+                "Basil",
+                "Chillies",
+                "Seedlings"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 77,
+                  "function": "sidebar",
+                  "shared_helper": false,
+                  "code": "ui.label(RichText::new(\"Greenhouse\").size(19.0).strong().color(LEAF));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 70,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.sidebar(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Greenhouse”**\n- Position: x 16 y 16, size 102.5×22 pt\n- Code: `examples/demo/app.rs:77` in `sidebar`\n- Line: `ui.label(RichText::new(\"Greenhouse\").size(19.0).strong().color(LEAF));`\n  - called from `examples/demo/app.rs:70` in `ui`\n- Nearby: Beds | Tomatoes | Basil | Chillies | Seedlings\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-10.png",
+        "image_width": 333,
+        "image_height": 172
+      },
+      {
+        "title": "Label “Saved ticket #28”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Saved ticket #28",
+              "widget_id": "155b3f14a98d9688",
+              "enabled": true,
+              "rect": {
+                "x": 264.0,
+                "y": 365.0,
+                "width": 72.0,
+                "height": 30.0
+              },
+              "contains": [
+                "Saved ticket",
+                "#28"
+              ],
+              "nearby": [],
+              "source": [
+                {
+                  "file": "tools/website-demo/src/main.rs",
+                  "line": 36,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": "self.feedback.show(ui.ctx());"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Saved ticket #28”**\n- Position: x 264 y 365, size 72×30 pt\n- Code: `tools/website-demo/src/main.rs:36` in `ui`\n- Line: `self.feedback.show(ui.ctx());`\n- Contains: Saved ticket | #28\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-01.png",
+        "image_width": 336,
+        "image_height": 252
+      },
+      {
+        "title": "Label “64 %”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "64 %",
+              "widget_id": "0621fa6aab5500bf",
+              "enabled": true,
+              "rect": {
+                "x": 354.3,
+                "y": 127.0,
+                "width": 81.3,
+                "height": 25.5
+              },
+              "contains": [],
+              "nearby": [
+                "Humidity"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/widgets.rs",
+                  "line": 24,
+                  "function": "reading",
+                  "shared_helper": true,
+                  "code": "ui.label(RichText::new(value).size(22.0).strong());"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 96,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "reading(&mut columns[1], \"Humidity\", \"64 %\");"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “64 %”**\n- Position: x 354.3 y 127, size 81.3×25.5 pt\n- Code: `examples/demo/app.rs:96` in `bed`\n- Line: `reading(&mut columns[1], \"Humidity\", \"64 %\");`\n  - shared helper `examples/demo/widgets.rs:24` in `reading`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Humidity\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-00.png",
+        "image_width": 354,
+        "image_height": 243
+      },
+      {
+        "title": "Label “Moist”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Moist",
+              "widget_id": "2333dce615197f60",
+              "enabled": true,
+              "rect": {
+                "x": 479.7,
+                "y": 127.0,
+                "width": 81.3,
+                "height": 25.5
+              },
+              "contains": [],
+              "nearby": [
+                "Soil"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/widgets.rs",
+                  "line": 24,
+                  "function": "reading",
+                  "shared_helper": true,
+                  "code": "ui.label(RichText::new(value).size(22.0).strong());"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 97,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "reading(&mut columns[2], \"Soil\", \"Moist\");"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Moist”**\n- Position: x 479.7 y 127, size 81.3×25.5 pt\n- Code: `examples/demo/app.rs:97` in `bed`\n- Line: `reading(&mut columns[2], \"Soil\", \"Moist\");`\n  - shared helper `examples/demo/widgets.rs:24` in `reading`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Soil\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-04.png",
+        "image_width": 337,
+        "image_height": 243
+      },
+      {
+        "title": "Label “23.4 °C”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "23.4 °C",
+              "widget_id": "305b5e3271b1c69f",
+              "enabled": true,
+              "rect": {
+                "x": 229.0,
+                "y": 127.0,
+                "width": 81.3,
+                "height": 25.5
+              },
+              "contains": [],
+              "nearby": [
+                "Temperature"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/widgets.rs",
+                  "line": 24,
+                  "function": "reading",
+                  "shared_helper": true,
+                  "code": "ui.label(RichText::new(value).size(22.0).strong());"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 95,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "reading(&mut columns[0], \"Temperature\", &format!(\"{temperature} °C\"));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “23.4 °C”**\n- Position: x 229 y 127, size 81.3×25.5 pt\n- Code: `examples/demo/app.rs:95` in `bed`\n- Line: `reading(&mut columns[0], \"Temperature\", &format!(\"{temperature} °C\"));`\n  - shared helper `examples/demo/widgets.rs:24` in `reading`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Temperature\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-05.png",
+        "image_width": 355,
+        "image_height": 243
+      },
+      {
+        "title": "SpinButton “23.0 °C”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "SpinButton",
+              "label": "23.0 °C",
+              "widget_id": "774047833eec5840",
+              "enabled": true,
+              "rect": {
+                "x": 369.8,
+                "y": 358.5,
+                "width": 64.2,
+                "height": 27.0
+              },
+              "contains": [],
+              "nearby": [
+                "Target",
+                "Vents",
+                "Lamps"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 111,
+                  "function": "controls",
+                  "shared_helper": false,
+                  "code": "ui.add(egui::Slider::new(&mut self.target, 15.0..=30.0).suffix(\" °C\"));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 105,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "self.controls(ui);"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: SpinButton “23.0 °C”**\n- Position: x 369.8 y 358.5, size 64.2×27 pt\n- Code: `examples/demo/app.rs:111` in `controls`\n- Line: `ui.add(egui::Slider::new(&mut self.target, 15.0..=30.0).suffix(\" °C\"));`\n  - called from `examples/demo/app.rs:105` in `bed`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Target | Vents | Lamps\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-12.png",
+        "image_width": 320,
+        "image_height": 246
+      },
+      {
+        "title": "Label “Soil”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Soil",
+              "widget_id": "80329fff96cf7ec6",
+              "enabled": true,
+              "rect": {
+                "x": 479.7,
+                "y": 104.0,
+                "width": 81.3,
+                "height": 15.0
+              },
+              "contains": [],
+              "nearby": [
+                "Moist"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/widgets.rs",
+                  "line": 23,
+                  "function": "reading",
+                  "shared_helper": true,
+                  "code": "ui.label(RichText::new(name).color(MUTED));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 97,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "reading(&mut columns[2], \"Soil\", \"Moist\");"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Soil”**\n- Position: x 479.7 y 104, size 81.3×15 pt\n- Code: `examples/demo/app.rs:97` in `bed`\n- Line: `reading(&mut columns[2], \"Soil\", \"Moist\");`\n  - shared helper `examples/demo/widgets.rs:23` in `reading`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Moist\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-14.png",
+        "image_width": 337,
+        "image_height": 222
+      },
+      {
+        "title": "Label “Humidity”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Humidity",
+              "widget_id": "bcfac5fd6a2b6189",
+              "enabled": true,
+              "rect": {
+                "x": 354.3,
+                "y": 104.0,
+                "width": 81.3,
+                "height": 15.0
+              },
+              "contains": [],
+              "nearby": [
+                "64 %"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/widgets.rs",
+                  "line": 23,
+                  "function": "reading",
+                  "shared_helper": true,
+                  "code": "ui.label(RichText::new(name).color(MUTED));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 96,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "reading(&mut columns[1], \"Humidity\", \"64 %\");"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Humidity”**\n- Position: x 354.3 y 104, size 81.3×15 pt\n- Code: `examples/demo/app.rs:96` in `bed`\n- Line: `reading(&mut columns[1], \"Humidity\", \"64 %\");`\n  - shared helper `examples/demo/widgets.rs:23` in `reading`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: 64 %\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-16.png",
+        "image_width": 354,
+        "image_height": 222
+      },
+      {
+        "title": "Label “Temperature”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Temperature",
+              "widget_id": "f2edc5e842b6d5d2",
+              "enabled": true,
+              "rect": {
+                "x": 229.0,
+                "y": 104.0,
+                "width": 81.3,
+                "height": 15.0
+              },
+              "contains": [],
+              "nearby": [
+                "23.4 °C"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/widgets.rs",
+                  "line": 23,
+                  "function": "reading",
+                  "shared_helper": true,
+                  "code": "ui.label(RichText::new(name).color(MUTED));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 95,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "reading(&mut columns[0], \"Temperature\", &format!(\"{temperature} °C\"));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Temperature”**\n- Position: x 229 y 104, size 81.3×15 pt\n- Code: `examples/demo/app.rs:95` in `bed`\n- Line: `reading(&mut columns[0], \"Temperature\", &format!(\"{temperature} °C\"));`\n  - shared helper `examples/demo/widgets.rs:23` in `reading`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: 23.4 °C\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-22.png",
+        "image_width": 355,
+        "image_height": 222
+      },
+      {
+        "title": "Label “Last 24 hours”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Last 24 hours",
+              "widget_id": "cfaab4eb8926643b",
+              "enabled": true,
+              "rect": {
+                "x": 229.0,
+                "y": 190.5,
+                "width": 77.1,
+                "height": 15.0
+              },
+              "contains": [],
+              "nearby": [
+                "Tomatoes",
+                "12 plants",
+                "Temperature",
+                "23.4 °C",
+                "Humidity",
+                "64 %",
+                "Soil",
+                "Moist"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 101,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "ui.label(RichText::new(\"Last 24 hours\").color(MUTED));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Last 24 hours”**\n- Position: x 229 y 190.5, size 77.1×15 pt\n- Code: `examples/demo/app.rs:101` in `bed`\n- Line: `ui.label(RichText::new(\"Last 24 hours\").color(MUTED));`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Tomatoes | 12 plants | Temperature | 23.4 °C | Humidity | 64 % | Soil | Moist\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-18.png",
+        "image_width": 346,
+        "image_height": 222
+      },
+      {
+        "title": "CheckBox “Lamps”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "CheckBox",
+              "label": "Lamps",
+              "widget_id": "e28ad480a1872804",
+              "enabled": true,
+              "rect": {
+                "x": 516.7,
+                "y": 363.0,
+                "width": 55.5,
+                "height": 18.0
+              },
+              "contains": [],
+              "nearby": [
+                "Target",
+                "23.0 °C",
+                "Vents"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 114,
+                  "function": "controls",
+                  "shared_helper": false,
+                  "code": "ui.checkbox(&mut self.lamps, \"Lamps\");"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 105,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "self.controls(ui);"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: CheckBox “Lamps”**\n- Position: x 516.7 y 363, size 55.5×18 pt\n- Code: `examples/demo/app.rs:114` in `controls`\n- Line: `ui.checkbox(&mut self.lamps, \"Lamps\");`\n  - called from `examples/demo/app.rs:105` in `bed`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Target | 23.0 °C | Vents\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-20.png",
+        "image_width": 263,
+        "image_height": 228
+      },
+      {
+        "title": "CheckBox “Vents”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "CheckBox",
+              "label": "Vents",
+              "widget_id": "3b71832aea8b1a1e",
+              "enabled": true,
+              "rect": {
+                "x": 455.9,
+                "y": 363.0,
+                "width": 50.8,
+                "height": 18.0
+              },
+              "contains": [],
+              "nearby": [
+                "Target",
+                "23.0 °C",
+                "Lamps"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 113,
+                  "function": "controls",
+                  "shared_helper": false,
+                  "code": "ui.checkbox(&mut self.vents, \"Vents\");"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 105,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "self.controls(ui);"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: CheckBox “Vents”**\n- Position: x 455.9 y 363, size 50.8×18 pt\n- Code: `examples/demo/app.rs:113` in `controls`\n- Line: `ui.checkbox(&mut self.vents, \"Vents\");`\n  - called from `examples/demo/app.rs:105` in `bed`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Target | 23.0 °C | Lamps\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-06.png",
+        "image_width": 293,
+        "image_height": 228
+      },
+      {
+        "title": "Label “12 plants”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "12 plants",
+              "widget_id": "69528850cf541ebc",
+              "enabled": true,
+              "rect": {
+                "x": 212.0,
+                "y": 60.0,
+                "width": 53.1,
+                "height": 15.0
+              },
+              "contains": [],
+              "nearby": [
+                "Tomatoes",
+                "Temperature",
+                "23.4 °C",
+                "Humidity",
+                "64 %",
+                "Soil",
+                "Moist"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 92,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "ui.label(RichText::new(plants).color(MUTED));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “12 plants”**\n- Position: x 212 y 60, size 53.1×15 pt\n- Code: `examples/demo/app.rs:92` in `bed`\n- Line: `ui.label(RichText::new(plants).color(MUTED));`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Tomatoes | Temperature | 23.4 °C | Humidity | 64 % | Soil | Moist\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-11.png",
+        "image_width": 298,
+        "image_height": 222
+      },
+      {
+        "title": "Label “Target”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Target",
+              "widget_id": "7a04670239ea7bda",
+              "enabled": true,
+              "rect": {
+                "x": 212.0,
+                "y": 360.0,
+                "width": 37.8,
+                "height": 15.0
+              },
+              "contains": [],
+              "nearby": [
+                "23.0 °C",
+                "Vents",
+                "Lamps"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 110,
+                  "function": "controls",
+                  "shared_helper": false,
+                  "code": "ui.label(\"Target\");"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 105,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "self.controls(ui);"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Target”**\n- Position: x 212 y 360, size 37.8×15 pt\n- Code: `examples/demo/app.rs:110` in `controls`\n- Line: `ui.label(\"Target\");`\n  - called from `examples/demo/app.rs:105` in `bed`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: 23.0 °C | Vents | Lamps\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-13.png",
+        "image_width": 268,
+        "image_height": 222
+      },
+      {
+        "title": "Label “Beds”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 600.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Beds",
+              "widget_id": "3c19a77188baf3ce",
+              "enabled": true,
+              "rect": {
+                "x": 16.0,
+                "y": 60.0,
+                "width": 28.5,
+                "height": 15.0
+              },
+              "contains": [],
+              "nearby": [
+                "Greenhouse",
+                "Tomatoes",
+                "Basil",
+                "Chillies",
+                "Seedlings"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 79,
+                  "function": "sidebar",
+                  "shared_helper": false,
+                  "code": "ui.label(RichText::new(\"Beds\").color(MUTED));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 70,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.sidebar(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Beds”**\n- Position: x 16 y 60, size 28.5×15 pt\n- Code: `examples/demo/app.rs:79` in `sidebar`\n- Line: `ui.label(RichText::new(\"Beds\").color(MUTED));`\n  - called from `examples/demo/app.rs:70` in `ui`\n- Nearby: Greenhouse | Tomatoes | Basil | Chillies | Seedlings\n\nWindow: “”, 600×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "narrow-07.png",
+        "image_width": 185,
+        "image_height": 222
+      }
+    ]
+  },
+  "wide": {
+    "width": 860.0,
+    "height": 450.0,
+    "elements": [
+      {
+        "title": "Unnamed element",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Unnamed element",
+              "label": "",
+              "widget_id": "9ffc11498f92f6ae",
+              "enabled": true,
+              "rect": {
+                "x": 229.0,
+                "y": 213.5,
+                "width": 592.0,
+                "height": 120.0
+              },
+              "contains": [],
+              "nearby": [
+                "Last 24 hours"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 132,
+                  "function": "chart",
+                  "shared_helper": false,
+                  "code": "let (rect, _) = ui.allocate_exact_size(size, Sense::hover());"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 102,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "chart(ui, temperature);"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Unnamed element**\n- Position: x 229 y 213.5, size 592×120 pt\n- Code: `examples/demo/app.rs:132` in `chart`\n- Line: `let (rect, _) = ui.allocate_exact_size(size, Sense::hover());`\n  - called from `examples/demo/app.rs:102` in `bed`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Last 24 hours\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-15.png",
+        "image_width": 1358,
+        "image_height": 432
+      },
+      {
+        "title": "Button “Basil”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Button",
+              "label": "Basil",
+              "widget_id": "3ed06d69b02b5f39",
+              "enabled": true,
+              "rect": {
+                "x": 16.0,
+                "y": 123.0,
+                "width": 158.0,
+                "height": 32.0
+              },
+              "contains": [],
+              "nearby": [
+                "Greenhouse",
+                "Beds",
+                "Tomatoes",
+                "Chillies",
+                "Seedlings"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 83,
+                  "function": "sidebar",
+                  "shared_helper": false,
+                  "code": "if ui.add(entry).clicked() {"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 70,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.sidebar(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Button “Basil”**\n- Position: x 16 y 123, size 158×32 pt\n- Code: `examples/demo/app.rs:83` in `sidebar`\n- Line: `if ui.add(entry).clicked() {`\n  - called from `examples/demo/app.rs:70` in `ui`\n- Nearby: Greenhouse | Beds | Tomatoes | Chillies | Seedlings\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-08.png",
+        "image_width": 444,
+        "image_height": 256
+      },
+      {
+        "title": "Button “Chillies”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Button",
+              "label": "Chillies",
+              "widget_id": "c912f9618fb69bb5",
+              "enabled": true,
+              "rect": {
+                "x": 16.0,
+                "y": 163.0,
+                "width": 158.0,
+                "height": 32.0
+              },
+              "contains": [],
+              "nearby": [
+                "Greenhouse",
+                "Beds",
+                "Tomatoes",
+                "Basil",
+                "Seedlings"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 83,
+                  "function": "sidebar",
+                  "shared_helper": false,
+                  "code": "if ui.add(entry).clicked() {"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 70,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.sidebar(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Button “Chillies”**\n- Position: x 16 y 163, size 158×32 pt\n- Code: `examples/demo/app.rs:83` in `sidebar`\n- Line: `if ui.add(entry).clicked() {`\n  - called from `examples/demo/app.rs:70` in `ui`\n- Nearby: Greenhouse | Beds | Tomatoes | Basil | Seedlings\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-17.png",
+        "image_width": 444,
+        "image_height": 256
+      },
+      {
+        "title": "Button “Tomatoes”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Button",
+              "label": "Tomatoes",
+              "widget_id": "d61ac106a0ff5bf9",
+              "enabled": true,
+              "rect": {
+                "x": 16.0,
+                "y": 83.0,
+                "width": 158.0,
+                "height": 32.0
+              },
+              "contains": [],
+              "nearby": [
+                "Greenhouse",
+                "Beds",
+                "Basil",
+                "Chillies",
+                "Seedlings"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 83,
+                  "function": "sidebar",
+                  "shared_helper": false,
+                  "code": "if ui.add(entry).clicked() {"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 70,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.sidebar(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Button “Tomatoes”**\n- Position: x 16 y 83, size 158×32 pt\n- Code: `examples/demo/app.rs:83` in `sidebar`\n- Line: `if ui.add(entry).clicked() {`\n  - called from `examples/demo/app.rs:70` in `ui`\n- Nearby: Greenhouse | Beds | Basil | Chillies | Seedlings\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-19.png",
+        "image_width": 444,
+        "image_height": 256
+      },
+      {
+        "title": "Button “Seedlings”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Button",
+              "label": "Seedlings",
+              "widget_id": "e7cef27e1dcc7279",
+              "enabled": true,
+              "rect": {
+                "x": 16.0,
+                "y": 203.0,
+                "width": 158.0,
+                "height": 32.0
+              },
+              "contains": [],
+              "nearby": [
+                "Greenhouse",
+                "Beds",
+                "Tomatoes",
+                "Basil",
+                "Chillies"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 83,
+                  "function": "sidebar",
+                  "shared_helper": false,
+                  "code": "if ui.add(entry).clicked() {"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 70,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.sidebar(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Button “Seedlings”**\n- Position: x 16 y 203, size 158×32 pt\n- Code: `examples/demo/app.rs:83` in `sidebar`\n- Line: `if ui.add(entry).clicked() {`\n  - called from `examples/demo/app.rs:70` in `ui`\n- Nearby: Greenhouse | Beds | Tomatoes | Basil | Chillies\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-21.png",
+        "image_width": 444,
+        "image_height": 256
+      },
+      {
+        "title": "Label “64 %”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "64 %",
+              "widget_id": "0621fa6aab5500bf",
+              "enabled": true,
+              "rect": {
+                "x": 441.0,
+                "y": 127.0,
+                "width": 168.0,
+                "height": 25.5
+              },
+              "contains": [],
+              "nearby": [
+                "Humidity"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/widgets.rs",
+                  "line": 24,
+                  "function": "reading",
+                  "shared_helper": true,
+                  "code": "ui.label(RichText::new(value).size(22.0).strong());"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 96,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "reading(&mut columns[1], \"Humidity\", \"64 %\");"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “64 %”**\n- Position: x 441 y 127, size 168×25.5 pt\n- Code: `examples/demo/app.rs:96` in `bed`\n- Line: `reading(&mut columns[1], \"Humidity\", \"64 %\");`\n  - shared helper `examples/demo/widgets.rs:24` in `reading`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Humidity\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-00.png",
+        "image_width": 528,
+        "image_height": 243
+      },
+      {
+        "title": "Label “Moist”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Moist",
+              "widget_id": "2333dce615197f60",
+              "enabled": true,
+              "rect": {
+                "x": 653.0,
+                "y": 127.0,
+                "width": 168.0,
+                "height": 25.5
+              },
+              "contains": [],
+              "nearby": [
+                "Soil"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/widgets.rs",
+                  "line": 24,
+                  "function": "reading",
+                  "shared_helper": true,
+                  "code": "ui.label(RichText::new(value).size(22.0).strong());"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 97,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "reading(&mut columns[2], \"Soil\", \"Moist\");"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Moist”**\n- Position: x 653 y 127, size 168×25.5 pt\n- Code: `examples/demo/app.rs:97` in `bed`\n- Line: `reading(&mut columns[2], \"Soil\", \"Moist\");`\n  - shared helper `examples/demo/widgets.rs:24` in `reading`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Soil\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-04.png",
+        "image_width": 510,
+        "image_height": 243
+      },
+      {
+        "title": "Label “23.4 °C”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "23.4 °C",
+              "widget_id": "305b5e3271b1c69f",
+              "enabled": true,
+              "rect": {
+                "x": 229.0,
+                "y": 127.0,
+                "width": 168.0,
+                "height": 25.5
+              },
+              "contains": [],
+              "nearby": [
+                "Temperature"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/widgets.rs",
+                  "line": 24,
+                  "function": "reading",
+                  "shared_helper": true,
+                  "code": "ui.label(RichText::new(value).size(22.0).strong());"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 95,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "reading(&mut columns[0], \"Temperature\", &format!(\"{temperature} °C\"));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “23.4 °C”**\n- Position: x 229 y 127, size 168×25.5 pt\n- Code: `examples/demo/app.rs:95` in `bed`\n- Line: `reading(&mut columns[0], \"Temperature\", &format!(\"{temperature} °C\"));`\n  - shared helper `examples/demo/widgets.rs:24` in `reading`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Temperature\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-05.png",
+        "image_width": 528,
+        "image_height": 243
+      },
+      {
+        "title": "Label “Tomatoes”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Tomatoes",
+              "widget_id": "1f46a706da0fa058",
+              "enabled": true,
+              "rect": {
+                "x": 212.0,
+                "y": 22.0,
+                "width": 114.5,
+                "height": 30.0
+              },
+              "contains": [],
+              "nearby": [
+                "12 plants",
+                "Temperature",
+                "23.4 °C",
+                "Humidity",
+                "64 %",
+                "Soil",
+                "Moist"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 91,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "ui.label(RichText::new(name).size(26.0).strong());"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Tomatoes”**\n- Position: x 212 y 22, size 114.5×30 pt\n- Code: `examples/demo/app.rs:91` in `bed`\n- Line: `ui.label(RichText::new(name).size(26.0).strong());`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: 12 plants | Temperature | 23.4 °C | Humidity | 64 % | Soil | Moist\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-02.png",
+        "image_width": 421,
+        "image_height": 200
+      },
+      {
+        "title": "Button “Save chagnes”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Button",
+              "label": "Save chagnes",
+              "widget_id": "48dcf6f19034210f",
+              "enabled": true,
+              "rect": {
+                "x": 212.0,
+                "y": 399.5,
+                "width": 101.2,
+                "height": 27.0
+              },
+              "contains": [],
+              "nearby": [
+                "Water now"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/widgets.rs",
+                  "line": 9,
+                  "function": "primary_button",
+                  "shared_helper": true,
+                  "code": "ui.add(egui::Button::new(RichText::new(text).color(Color32::WHITE)).fill(LEAF))"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 119,
+                  "function": "controls",
+                  "shared_helper": false,
+                  "code": "if primary_button(ui, \"Save chagnes\").clicked() {"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 105,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "self.controls(ui);"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Button “Save chagnes”**\n- Position: x 212 y 399.5, size 101.2×27 pt\n- Code: `examples/demo/app.rs:119` in `controls`\n- Line: `if primary_button(ui, \"Save chagnes\").clicked() {`\n  - shared helper `examples/demo/widgets.rs:9` in `primary_button`\n  - called from `examples/demo/app.rs:105` in `bed`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Water now\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-09.png",
+        "image_width": 394,
+        "image_height": 197
+      },
+      {
+        "title": "Label “Soil”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Soil",
+              "widget_id": "80329fff96cf7ec6",
+              "enabled": true,
+              "rect": {
+                "x": 653.0,
+                "y": 104.0,
+                "width": 168.0,
+                "height": 15.0
+              },
+              "contains": [],
+              "nearby": [
+                "Moist"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/widgets.rs",
+                  "line": 23,
+                  "function": "reading",
+                  "shared_helper": true,
+                  "code": "ui.label(RichText::new(name).color(MUTED));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 97,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "reading(&mut columns[2], \"Soil\", \"Moist\");"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Soil”**\n- Position: x 653 y 104, size 168×15 pt\n- Code: `examples/demo/app.rs:97` in `bed`\n- Line: `reading(&mut columns[2], \"Soil\", \"Moist\");`\n  - shared helper `examples/demo/widgets.rs:23` in `reading`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Moist\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-13.png",
+        "image_width": 510,
+        "image_height": 222
+      },
+      {
+        "title": "Label “Humidity”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Humidity",
+              "widget_id": "bcfac5fd6a2b6189",
+              "enabled": true,
+              "rect": {
+                "x": 441.0,
+                "y": 104.0,
+                "width": 168.0,
+                "height": 15.0
+              },
+              "contains": [],
+              "nearby": [
+                "64 %"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/widgets.rs",
+                  "line": 23,
+                  "function": "reading",
+                  "shared_helper": true,
+                  "code": "ui.label(RichText::new(name).color(MUTED));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 96,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "reading(&mut columns[1], \"Humidity\", \"64 %\");"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Humidity”**\n- Position: x 441 y 104, size 168×15 pt\n- Code: `examples/demo/app.rs:96` in `bed`\n- Line: `reading(&mut columns[1], \"Humidity\", \"64 %\");`\n  - shared helper `examples/demo/widgets.rs:23` in `reading`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: 64 %\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-16.png",
+        "image_width": 528,
+        "image_height": 222
+      },
+      {
+        "title": "Label “Temperature”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Temperature",
+              "widget_id": "f2edc5e842b6d5d2",
+              "enabled": true,
+              "rect": {
+                "x": 229.0,
+                "y": 104.0,
+                "width": 168.0,
+                "height": 15.0
+              },
+              "contains": [],
+              "nearby": [
+                "23.4 °C"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/widgets.rs",
+                  "line": 23,
+                  "function": "reading",
+                  "shared_helper": true,
+                  "code": "ui.label(RichText::new(name).color(MUTED));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 95,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "reading(&mut columns[0], \"Temperature\", &format!(\"{temperature} °C\"));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Temperature”**\n- Position: x 229 y 104, size 168×15 pt\n- Code: `examples/demo/app.rs:95` in `bed`\n- Line: `reading(&mut columns[0], \"Temperature\", &format!(\"{temperature} °C\"));`\n  - shared helper `examples/demo/widgets.rs:23` in `reading`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: 23.4 °C\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-22.png",
+        "image_width": 528,
+        "image_height": 222
+      },
+      {
+        "title": "Button “Water now”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Button",
+              "label": "Water now",
+              "widget_id": "22c6eeb8851f8f29",
+              "enabled": true,
+              "rect": {
+                "x": 323.2,
+                "y": 399.5,
+                "width": 87.4,
+                "height": 27.0
+              },
+              "contains": [],
+              "nearby": [
+                "Save chagnes"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 122,
+                  "function": "controls",
+                  "shared_helper": false,
+                  "code": "if ui.button(\"Water now\").clicked() {"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 105,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "self.controls(ui);"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Button “Water now”**\n- Position: x 323.2 y 399.5, size 87.4×27 pt\n- Code: `examples/demo/app.rs:122` in `controls`\n- Line: `if ui.button(\"Water now\").clicked() {`\n  - called from `examples/demo/app.rs:105` in `bed`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Save chagnes\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-03.png",
+        "image_width": 367,
+        "image_height": 197
+      },
+      {
+        "title": "Label “Greenhouse”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Greenhouse",
+              "widget_id": "5f7ece9c2f715e6f",
+              "enabled": true,
+              "rect": {
+                "x": 16.0,
+                "y": 16.0,
+                "width": 102.5,
+                "height": 22.0
+              },
+              "contains": [],
+              "nearby": [
+                "Beds",
+                "Tomatoes",
+                "Basil",
+                "Chillies",
+                "Seedlings"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 77,
+                  "function": "sidebar",
+                  "shared_helper": false,
+                  "code": "ui.label(RichText::new(\"Greenhouse\").size(19.0).strong().color(LEAF));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 70,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.sidebar(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Greenhouse”**\n- Position: x 16 y 16, size 102.5×22 pt\n- Code: `examples/demo/app.rs:77` in `sidebar`\n- Line: `ui.label(RichText::new(\"Greenhouse\").size(19.0).strong().color(LEAF));`\n  - called from `examples/demo/app.rs:70` in `ui`\n- Nearby: Beds | Tomatoes | Basil | Chillies | Seedlings\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-10.png",
+        "image_width": 333,
+        "image_height": 172
+      },
+      {
+        "title": "Label “Saved ticket #29”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Saved ticket #29",
+              "widget_id": "155b3f14a98d9688",
+              "enabled": true,
+              "rect": {
+                "x": 394.0,
+                "y": 365.0,
+                "width": 72.0,
+                "height": 30.0
+              },
+              "contains": [
+                "Saved ticket",
+                "#29"
+              ],
+              "nearby": [],
+              "source": [
+                {
+                  "file": "tools/website-demo/src/main.rs",
+                  "line": 36,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": "self.feedback.show(ui.ctx());"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Saved ticket #29”**\n- Position: x 394 y 365, size 72×30 pt\n- Code: `tools/website-demo/src/main.rs:36` in `ui`\n- Line: `self.feedback.show(ui.ctx());`\n- Contains: Saved ticket | #29\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-01.png",
+        "image_width": 336,
+        "image_height": 252
+      },
+      {
+        "title": "Slider",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Slider",
+              "label": "",
+              "widget_id": "99bdc8cf8e81f007",
+              "enabled": true,
+              "rect": {
+                "x": 259.8,
+                "y": 358.5,
+                "width": 100.0,
+                "height": 18.0
+              },
+              "contains": [],
+              "nearby": [
+                "23.0 °C"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 111,
+                  "function": "controls",
+                  "shared_helper": false,
+                  "code": "ui.add(egui::Slider::new(&mut self.target, 15.0..=30.0).suffix(\" °C\"));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 105,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "self.controls(ui);"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Slider**\n- Position: x 259.8 y 358.5, size 100×18 pt\n- Code: `examples/demo/app.rs:111` in `controls`\n- Line: `ui.add(egui::Slider::new(&mut self.target, 15.0..=30.0).suffix(\" °C\"));`\n  - called from `examples/demo/app.rs:105` in `bed`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: 23.0 °C\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-14.png",
+        "image_width": 392,
+        "image_height": 228
+      },
+      {
+        "title": "Label “Last 24 hours”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Last 24 hours",
+              "widget_id": "cfaab4eb8926643b",
+              "enabled": true,
+              "rect": {
+                "x": 229.0,
+                "y": 190.5,
+                "width": 77.1,
+                "height": 15.0
+              },
+              "contains": [],
+              "nearby": [
+                "Tomatoes",
+                "12 plants",
+                "Temperature",
+                "23.4 °C",
+                "Humidity",
+                "64 %",
+                "Soil",
+                "Moist"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 101,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "ui.label(RichText::new(\"Last 24 hours\").color(MUTED));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Last 24 hours”**\n- Position: x 229 y 190.5, size 77.1×15 pt\n- Code: `examples/demo/app.rs:101` in `bed`\n- Line: `ui.label(RichText::new(\"Last 24 hours\").color(MUTED));`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Tomatoes | 12 plants | Temperature | 23.4 °C | Humidity | 64 % | Soil | Moist\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-18.png",
+        "image_width": 346,
+        "image_height": 222
+      },
+      {
+        "title": "CheckBox “Lamps”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "CheckBox",
+              "label": "Lamps",
+              "widget_id": "e28ad480a1872804",
+              "enabled": true,
+              "rect": {
+                "x": 516.7,
+                "y": 363.0,
+                "width": 55.5,
+                "height": 18.0
+              },
+              "contains": [],
+              "nearby": [
+                "Target",
+                "23.0 °C",
+                "Vents"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 114,
+                  "function": "controls",
+                  "shared_helper": false,
+                  "code": "ui.checkbox(&mut self.lamps, \"Lamps\");"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 105,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "self.controls(ui);"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: CheckBox “Lamps”**\n- Position: x 516.7 y 363, size 55.5×18 pt\n- Code: `examples/demo/app.rs:114` in `controls`\n- Line: `ui.checkbox(&mut self.lamps, \"Lamps\");`\n  - called from `examples/demo/app.rs:105` in `bed`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Target | 23.0 °C | Vents\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-20.png",
+        "image_width": 303,
+        "image_height": 228
+      },
+      {
+        "title": "CheckBox “Vents”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "CheckBox",
+              "label": "Vents",
+              "widget_id": "3b71832aea8b1a1e",
+              "enabled": true,
+              "rect": {
+                "x": 455.9,
+                "y": 363.0,
+                "width": 50.8,
+                "height": 18.0
+              },
+              "contains": [],
+              "nearby": [
+                "Target",
+                "23.0 °C",
+                "Lamps"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 113,
+                  "function": "controls",
+                  "shared_helper": false,
+                  "code": "ui.checkbox(&mut self.vents, \"Vents\");"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 105,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "self.controls(ui);"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: CheckBox “Vents”**\n- Position: x 455.9 y 363, size 50.8×18 pt\n- Code: `examples/demo/app.rs:113` in `controls`\n- Line: `ui.checkbox(&mut self.vents, \"Vents\");`\n  - called from `examples/demo/app.rs:105` in `bed`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Target | 23.0 °C | Lamps\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-06.png",
+        "image_width": 293,
+        "image_height": 228
+      },
+      {
+        "title": "Label “12 plants”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "12 plants",
+              "widget_id": "69528850cf541ebc",
+              "enabled": true,
+              "rect": {
+                "x": 212.0,
+                "y": 60.0,
+                "width": 53.1,
+                "height": 15.0
+              },
+              "contains": [],
+              "nearby": [
+                "Tomatoes",
+                "Temperature",
+                "23.4 °C",
+                "Humidity",
+                "64 %",
+                "Soil",
+                "Moist"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 92,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "ui.label(RichText::new(plants).color(MUTED));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “12 plants”**\n- Position: x 212 y 60, size 53.1×15 pt\n- Code: `examples/demo/app.rs:92` in `bed`\n- Line: `ui.label(RichText::new(plants).color(MUTED));`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: Tomatoes | Temperature | 23.4 °C | Humidity | 64 % | Soil | Moist\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-11.png",
+        "image_width": 298,
+        "image_height": 222
+      },
+      {
+        "title": "Label “Target”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Target",
+              "widget_id": "7a04670239ea7bda",
+              "enabled": true,
+              "rect": {
+                "x": 212.0,
+                "y": 360.0,
+                "width": 37.8,
+                "height": 15.0
+              },
+              "contains": [],
+              "nearby": [
+                "23.0 °C",
+                "Vents",
+                "Lamps"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 110,
+                  "function": "controls",
+                  "shared_helper": false,
+                  "code": "ui.label(\"Target\");"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 105,
+                  "function": "bed",
+                  "shared_helper": false,
+                  "code": "self.controls(ui);"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 73,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.bed(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Target”**\n- Position: x 212 y 360, size 37.8×15 pt\n- Code: `examples/demo/app.rs:110` in `controls`\n- Line: `ui.label(\"Target\");`\n  - called from `examples/demo/app.rs:105` in `bed`\n  - called from `examples/demo/app.rs:73` in `ui`\n- Nearby: 23.0 °C | Vents | Lamps\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-12.png",
+        "image_width": 268,
+        "image_height": 222
+      },
+      {
+        "title": "Label “Beds”",
+        "ticket": {
+          "id": 1,
+          "status": "open",
+          "kind": "Bug",
+          "comment": "",
+          "note": "",
+          "created": "",
+          "app": "Greenhouse",
+          "app_version": "",
+          "window": {
+            "title": "",
+            "width": 860.0,
+            "height": 450.0,
+            "pixels_per_point": 2.0,
+            "dark_mode": false
+          },
+          "elements": [
+            {
+              "role": "Label",
+              "label": "Beds",
+              "widget_id": "3c19a77188baf3ce",
+              "enabled": true,
+              "rect": {
+                "x": 16.0,
+                "y": 60.0,
+                "width": 28.5,
+                "height": 15.0
+              },
+              "contains": [],
+              "nearby": [
+                "Greenhouse",
+                "Tomatoes",
+                "Basil",
+                "Chillies",
+                "Seedlings"
+              ],
+              "source": [
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 79,
+                  "function": "sidebar",
+                  "shared_helper": false,
+                  "code": "ui.label(RichText::new(\"Beds\").color(MUTED));"
+                },
+                {
+                  "file": "examples/demo/app.rs",
+                  "line": 70,
+                  "function": "ui",
+                  "shared_helper": false,
+                  "code": ".show(ui, |ui| self.sidebar(ui));"
+                }
+              ]
+            }
+          ],
+          "sent_to": []
+        },
+        "text": "Please work through this UI feedback. Each ticket names the element that was clicked and the source line that created it. A \"shared helper\" is used in many places, so change it only if the feedback is meant for all of them. When a ticket is finished, set `status = \"done\"` in its ticket file and describe the change in `note`.\n\n## #1 Bug: COMMENT\n\n**Element 1: Label “Beds”**\n- Position: x 16 y 60, size 28.5×15 pt\n- Code: `examples/demo/app.rs:79` in `sidebar`\n- Line: `ui.label(RichText::new(\"Beds\").color(MUTED));`\n  - called from `examples/demo/app.rs:70` in `ui`\n- Nearby: Greenhouse | Tomatoes | Basil | Chillies | Seedlings\n\nWindow: “”, 860×450 pt at 2×, light mode. App: Greenhouse \n\nTicket file: `feedback/0001/ticket.toml`\nScreenshot (element): `feedback/0001/element.png`\nScreenshot (whole window): `feedback/0001/window.png`\n\n",
+        "image": "wide-07.png",
+        "image_width": 185,
+        "image_height": 222
+      }
+    ]
+  }
+}
