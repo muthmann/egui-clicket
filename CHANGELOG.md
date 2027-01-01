@@ -5,6 +5,9 @@
 - Works with egui 0.38 and needs Rust 1.95, like egui itself. Stay on 0.1 for egui 0.35.
 - `Config::for_testers`: every ticket goes to your server by itself, waits if there is no connection, and your
   answer shows up in the app it came from.
+- `Feedback::show_with`: your app adds what it knows at the moment of the click, such as its mode or the end of its
+  log. The dialog shows it and lets people leave it out.
+- `Feedback::set_enabled` switches the tool off and on while the app runs.
 - The message of a server that refuses a ticket is shown.
 - Long messages no longer wrap after every word.
 

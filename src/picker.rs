@@ -19,7 +19,7 @@ use crate::{
     config::Config,
     lock,
     source::SourceFilter,
-    ticket::{self, Element, Source, shorten},
+    ticket::{self, ContextEntry, Element, Source, shorten},
 };
 
 const ACCENT: Color32 = Color32::from_rgb(255, 92, 53);
@@ -74,9 +74,13 @@ pub(crate) struct Selection {
     pub viewport: ViewportId,
     pub window: ticket::Window,
     pub screenshot: Option<Arc<ColorImage>>,
+    /// What the app added. `None` until it was asked.
+    pub context: Option<Vec<ContextEntry>>,
 }
 
 pub(crate) struct Picker {
+    /// While this is off, every event belongs to the app.
+    pub enabled: bool,
     pub mode: Mode,
     pub selection: Selection,
     /// Delivers the screenshot of the current capture. Every capture gets a new
@@ -112,6 +116,7 @@ impl Picker {
                 .expect("default shortcut is valid")
         });
         Self {
+            enabled: true,
             mode: Mode::Idle,
             selection: Selection::default(),
             screenshot: None,
@@ -133,6 +138,9 @@ impl Picker {
     }
 
     pub fn start(&mut self, ctx: &Context) {
+        if !self.enabled {
+            return;
+        }
         self.mode = Mode::Picking;
         self.selection = Selection::default();
         self.sources.clear();
@@ -150,6 +158,7 @@ impl Picker {
     pub fn stop(&mut self, ctx: &Context) {
         self.mode = Mode::Idle;
         self.selection = Selection::default();
+        self.screenshot = None;
         self.release_accesskit(ctx);
         repaint_all(ctx);
     }
@@ -159,6 +168,11 @@ impl Picker {
         if self.we_enabled_accesskit && !self.accesskit_was_on {
             ctx.disable_accesskit();
         }
+    }
+
+    /// Something was picked, and the app was not asked for its part yet.
+    pub fn wants_context(&self) -> bool {
+        matches!(self.mode, Mode::Capturing { .. }) && self.selection.context.is_none()
     }
 
     pub fn add_code(&self, element: &mut Element) {
@@ -211,6 +225,9 @@ impl Picker {
     }
 
     fn on_input(&mut self, ctx: &Context, raw: &mut egui::RawInput) {
+        if !self.enabled {
+            return;
+        }
         let viewport = raw.viewport_id;
         let mut toggle = false;
         raw.events.retain(|event| match event {
