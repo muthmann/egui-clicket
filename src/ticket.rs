@@ -15,6 +15,12 @@ pub const TICKET_FILE: &str = "ticket.toml";
 pub const ELEMENT_IMAGE: &str = "element.png";
 pub const WINDOW_IMAGE: &str = "window.png";
 
+const MAX_CONTEXT_ENTRIES: usize = 32;
+const MAX_CONTEXT_KEY: usize = 100;
+/// Characters of all values together. A server may refuse a larger ticket, and the person
+/// in front of the app could do nothing about it.
+const MAX_CONTEXT: usize = 20_000;
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Status {
@@ -63,6 +69,9 @@ pub struct Ticket {
     pub area: Option<Rect>,
     #[serde(default)]
     pub elements: Vec<Element>,
+    /// What the app added, see [`crate::Feedback::show_with`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub context: Vec<ContextEntry>,
     /// Issue URLs and servers this ticket was sent to.
     #[serde(default)]
     pub sent_to: Vec<String>,
@@ -131,6 +140,14 @@ pub struct Source {
     /// The line's text when the ticket was written, in case line numbers moved.
     #[serde(default)]
     pub code: String,
+}
+
+/// Something the app knew when the element was picked, e.g. the mode it was in.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ContextEntry {
+    pub key: String,
+    /// May have many lines, such as the end of a log.
+    pub value: String,
 }
 
 impl Element {
@@ -252,6 +269,19 @@ impl Ticket {
             self.app,
             self.app_version
         );
+        if !self.context.is_empty() {
+            out.push_str("\nAdded by the app:\n\n");
+        }
+        for ContextEntry { key, value } in &self.context {
+            if value.contains(['\n', '`']) {
+                // Indented and not fenced: an issue may be cut off in here, and what
+                // comes after it must not become part of the code.
+                let value = value.replace('\n', "\n      ");
+                let _ = writeln!(out, "- {key}:\n\n      {value}\n");
+            } else {
+                let _ = writeln!(out, "- {key}: `{value}`");
+            }
+        }
     }
 }
 
@@ -270,6 +300,50 @@ pub fn prompt(tickets: &[(PathBuf, Ticket)]) -> String {
     out
 }
 
+/// Bring what the app added into the form and size that tickets have. It happens before
+/// the dialog opens, so people see exactly what is sent.
+pub(crate) fn context(entries: Vec<(String, String)>) -> Vec<ContextEntry> {
+    let printable = |c: &char| matches!(c, '\n' | '\t') || !c.is_control();
+    let mut entries: Vec<ContextEntry> = entries
+        .into_iter()
+        .map(|(key, value)| ContextEntry {
+            key: shorten(
+                &key.split_whitespace().collect::<Vec<_>>().join(" "),
+                MAX_CONTEXT_KEY,
+            ),
+            value: value
+                .chars()
+                .filter(printable)
+                .collect::<String>()
+                .trim()
+                .to_owned(),
+        })
+        .filter(|entry| !entry.value.is_empty())
+        .take(MAX_CONTEXT_ENTRIES)
+        .collect();
+
+    // Short values stay whole, the long ones share what is left.
+    let mut lengths: Vec<usize> = entries.iter().map(|e| e.value.chars().count()).collect();
+    lengths.sort_unstable();
+    let (mut left, mut limit) = (MAX_CONTEXT, MAX_CONTEXT);
+    for (i, length) in lengths.iter().enumerate() {
+        limit = left / (lengths.len() - i);
+        if *length > limit {
+            break;
+        }
+        left -= length;
+        limit = MAX_CONTEXT;
+    }
+    for entry in &mut entries {
+        let length = entry.value.chars().count();
+        if length > limit {
+            let end = entry.value.chars().skip(length + 1 - limit);
+            entry.value = std::iter::once('…').chain(end).collect();
+        }
+    }
+    entries
+}
+
 pub(crate) fn shorten(text: &str, max: usize) -> String {
     let text = text.trim();
     if text.chars().count() <= max {
@@ -278,4 +352,59 @@ pub(crate) fn shorten(text: &str, max: usize) -> String {
     let mut short: String = text.chars().take(max - 1).collect();
     short.push('…');
     short
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn of(entries: &[(&str, String)]) -> Vec<ContextEntry> {
+        let entries = entries.iter().map(|(k, v)| ((*k).to_owned(), v.clone()));
+        context(entries.collect())
+    }
+
+    #[test]
+    fn context_is_cut_at_the_start_of_the_longest_values() {
+        let entries = of(&[
+            ("Log", format!("start{}end", "ä".repeat(30_000))),
+            ("Empty", " \n".into()),
+            ("Two\nlines", "\u{1b}[1mfront\u{1b}[0m".into()),
+            ("Trace", "x".repeat(50_000)),
+        ]);
+        let keys: Vec<_> = entries.iter().map(|e| e.key.as_str()).collect();
+        assert_eq!(keys, ["Log", "Two lines", "Trace"]);
+        assert_eq!(entries[1].value, "[1mfront[0m");
+        assert!(entries[0].value.starts_with("…ä") && entries[0].value.ends_with("äend"));
+        let total: usize = entries.iter().map(|e| e.value.chars().count()).sum();
+        assert!((MAX_CONTEXT - 1..=MAX_CONTEXT).contains(&total), "{total}");
+
+        let fits = "x".repeat(MAX_CONTEXT);
+        assert_eq!(of(&[("Log", fits.clone())])[0].value, fits);
+        assert_eq!(
+            of(&vec![("Key", "x".into()); 40]).len(),
+            MAX_CONTEXT_ENTRIES
+        );
+    }
+
+    #[test]
+    fn context_ends_the_text_for_agents_and_issues() {
+        let ticket = Ticket {
+            comment: "Too dark".into(),
+            context: of(&[("Log", "a `b`\n\nc".into()), ("Camera", "front".into())]),
+            ..Default::default()
+        };
+        let end =
+            "\nAdded by the app:\n\n- Log:\n\n      a `b`\n      \n      c\n\n- Camera: `front`\n";
+        assert!(ticket.to_markdown(None).ends_with(end));
+        assert!(ticket.to_issue_body().ends_with(end));
+        // It survives the file, and older files without it can be read.
+        let text = toml::to_string_pretty(&ticket).unwrap();
+        assert_eq!(toml::from_str::<Ticket>(&text).unwrap(), ticket);
+        let without = toml::to_string_pretty(&Ticket::default()).unwrap();
+        assert!(!without.contains("context"));
+        assert_eq!(
+            toml::from_str::<Ticket>(&without).unwrap(),
+            Ticket::default()
+        );
+    }
 }

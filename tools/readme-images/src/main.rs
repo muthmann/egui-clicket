@@ -60,9 +60,7 @@ impl Recorder<'_> {
     }
 
     fn glide_to(&mut self, label: &str, seconds: f32) {
-        // In pixels, unlike everything else here.
-        let rect = self.harness.get_by_label(label).rect() / SCALE;
-        let target = rect.center();
+        let target = self.harness.get_by_label(label).rect().center();
         self.glide(target, seconds);
     }
 
@@ -118,6 +116,8 @@ fn main() {
         .with_pixels_per_point(SCALE)
         .with_theme(egui::Theme::Light)
         .with_step_dt(1.0 / FPS as f32)
+        // The demo is flawed on purpose, and its slider has no name.
+        .with_accessibility_check(false)
         .wgpu()
         .build_eframe(|cc| {
             app::style(&cc.egui_ctx);

@@ -117,6 +117,53 @@ impl MyApp {
 }
 ```
 
+### Switch it off while the app runs
+
+In an app that everybody uses, feedback can be a setting:
+
+```rust,no_run
+use egui_clicket::Feedback;
+
+/// Call it when the setting changes, and right after `install` to start switched off.
+fn apply_setting(ctx: &egui::Context, feedback: &Feedback, wanted: bool) {
+    feedback.set_enabled(ctx, wanted);
+}
+```
+
+Switched off, Clicket shows nothing, leaves the shortcut and every click to your app, and sends nothing. Picking
+ends at once. Tickets that wait for a connection go out when it is switched on again.
+
+### Add what your app knows
+
+"The picture is too dark" is easier to solve with the camera and the mode next to it. Call `show_with` instead of
+`show`, and every ticket gets them:
+
+```rust,no_run
+use egui_clicket::Feedback;
+
+struct MyApp {
+    feedback: Feedback,
+    camera: String,
+    log: Vec<String>,
+}
+
+impl MyApp {
+    fn ui(&mut self, ui: &mut egui::Ui) {
+        self.feedback.show_with(ui.ctx(), || {
+            [("Camera", self.camera.clone()), ("Log", self.log.join("\n"))]
+        });
+        ui.label("Hello");
+    }
+}
+```
+
+Your app is only asked when somebody has picked something. The dialog shows every entry, and each one can be left
+out before the ticket is saved. A ticket takes 32 entries with 20,000 characters together; longer ones lose their
+beginning, because the end of a log says the most.
+
+A log can hold names, file paths or addresses. Add only what you need, and say so in your privacy policy if other
+people use your app.
+
 ## Controls
 
 | Action | Effect |
@@ -224,7 +271,8 @@ let config = Config::new("my-app", env!("CARGO_MANIFEST_DIR"))
     .for_testers("https://example.org/tickets", "the key of your project");
 ```
 
-- The dialog says where the ticket goes, and testers can leave out the picture.
+- The dialog says where the ticket goes, and testers can leave out the picture and
+  [what your app added](#add-what-your-app-knows).
 - Without a connection, a ticket waits and goes out later, also after a restart.
 - When you answer, the app shows "1 new answer" next to the Feedback button.
 - Tickets are kept in the user's data directory, not next to your code. Each address and key has a directory
@@ -250,7 +298,8 @@ it; on macOS, the `.dSYM` directory, which needs `split-debuginfo = "packed"`.
 <summary>What the server has to do</summary>
 
 It gets the same `POST` as above, plus a `client_id`. The same `client_id` twice is the same ticket: its
-first answer got lost. Comments have up to 10,000 characters, pictures up to 4 MB and 3840 pixels a side. All fields of the answer are optional:
+first answer got lost. Comments have up to 10,000 characters, pictures up to 4 MB and 3840 pixels a side. What
+the app added is in `ticket.context`, a list of `{"key": "…", "value": "…"}` with up to 20,000 characters. All fields of the answer are optional:
 
 | Field | Meaning |
 |---|---|

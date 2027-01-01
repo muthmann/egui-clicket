@@ -23,7 +23,7 @@ use crate::{
     picker::{Mode, Picker, Selection, widget_id},
     screenshot, send,
     store::{self, Loaded, Store},
-    ticket::{self, ELEMENT_IMAGE, Status, Ticket, WINDOW_IMAGE},
+    ticket::{self, ContextEntry, ELEMENT_IMAGE, Status, Ticket, WINDOW_IMAGE},
 };
 
 /// How often the open list looks for changes made by an agent.
@@ -42,7 +42,16 @@ struct Draft {
     images: Option<(image::RgbaImage, image::RgbaImage)>,
     /// Testers may keep the picture to themselves.
     with_picture: bool,
+    context: Vec<ContextChoice>,
     focus: bool,
+}
+
+/// Something the app added, which people may leave out.
+struct ContextChoice {
+    entry: ContextEntry,
+    keep: bool,
+    /// Whether a long value is shown in full.
+    open: bool,
 }
 
 enum Action {
@@ -107,6 +116,16 @@ impl UiState {
         self.config.webhook.as_ref().filter(|w| w.automatic)
     }
 
+    /// Close everything and send nothing more. The next [`Self::show`] starts again.
+    pub fn switch_off(&mut self) {
+        self.draft = None;
+        self.panel_open = false;
+        self.toast = None;
+        if let Some(courier) = &mut self.courier {
+            courier.stop();
+        }
+    }
+
     pub fn show(&mut self, ctx: &Context, picker: &Mutex<Picker>) {
         self.poll(ctx);
         let mode = {
@@ -157,7 +176,7 @@ impl UiState {
     }
 
     fn poll(&mut self, ctx: &Context) {
-        if self.courier.is_none()
+        if self.courier.as_ref().is_none_or(Courier::is_stopped)
             && let Some(server) = self.automatic()
         {
             let sender = self.results.0.clone();
@@ -166,7 +185,10 @@ impl UiState {
                 let _ = sender.send(result);
                 ctx.request_repaint();
             };
-            self.courier = Some(Courier::start(self.store.clone(), server, report));
+            let store = self.store.clone();
+            let server = server.clone();
+            let previous = self.courier.take();
+            self.courier = Some(Courier::start(store, &server, previous, report));
         }
         while let Ok(result) = self.results.1.try_recv() {
             self.notify(result);
@@ -226,6 +248,7 @@ impl UiState {
         if let Some(area) = selection.area {
             rects = vec![area];
         }
+        let context = selection.context.take().unwrap_or_default();
         let images = selection.screenshot.take().map(|shot| {
             let scale = shot.resolution()[0] as f32 / selection.window.width.max(1.0) as f32;
             screenshot::render(&shot, scale, &rects)
@@ -245,6 +268,14 @@ impl UiState {
             preview,
             images,
             with_picture: true,
+            context: context
+                .into_iter()
+                .map(|entry| ContextChoice {
+                    entry,
+                    keep: true,
+                    open: false,
+                })
+                .collect(),
             focus: true,
         }
     }
@@ -521,6 +552,12 @@ impl UiState {
             window: draft.selection.window.clone(),
             area: draft.selection.area.map(Into::into),
             elements,
+            context: draft
+                .context
+                .iter()
+                .filter(|c| c.keep)
+                .map(|c| c.entry.clone())
+                .collect(),
             ..Default::default()
         };
         let dir = match self.store.create(&mut ticket) {
@@ -646,6 +683,10 @@ fn dialog(
             } else {
                 ui.weak("No screenshot available");
             }
+            if !draft.context.is_empty() {
+                // Changing it is a click in between, so go on typing afterwards.
+                draft.focus |= context_choices(ui, &mut draft.context);
+            }
             ui.horizontal(|ui| {
                 for (i, kind) in config.kinds.iter().enumerate() {
                     if ui.selectable_value(&mut draft.kind, i, kind).clicked() {
@@ -707,6 +748,44 @@ fn dialog(
         });
     }
     window.map(|w| w.response)
+}
+
+/// Shows everything the app added, and lets people leave it out. Returns whether they
+/// clicked on something.
+fn context_choices(ui: &mut Ui, choices: &mut [ContextChoice]) -> bool {
+    let mut clicked = false;
+    ui.weak("Added by the app:");
+    ScrollArea::vertical()
+        .id_salt("context")
+        // The buttons below have to stay on the screen.
+        .max_height((ui.ctx().viewport_rect().height() * 0.2).min(140.0))
+        .auto_shrink([false, true])
+        .show(ui, |ui| {
+            for ContextChoice { entry, keep, open } in choices {
+                let value = &entry.value;
+                let lines = value.lines().count();
+                ui.horizontal(|ui| {
+                    clicked |= ui.checkbox(keep, &entry.key).clicked();
+                    if lines > 1 || value.chars().count() > 40 {
+                        let verb = if *open { "Hide" } else { "Show" };
+                        let text = match lines {
+                            1 => verb.to_owned(),
+                            _ => format!("{verb} {lines} lines"),
+                        };
+                        if ui.link(text).clicked() {
+                            *open = !*open;
+                            clicked = true;
+                        }
+                    } else {
+                        ui.add(egui::Label::new(RichText::new(value).weak()).truncate());
+                    }
+                });
+                if *open {
+                    ui.label(RichText::new(value).monospace().small());
+                }
+            }
+        });
+    clicked
 }
 
 /// Enter in the comment field saves, with Command it also picks the next element.

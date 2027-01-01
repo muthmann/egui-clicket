@@ -12,7 +12,8 @@ const README: &str = "\
 
 Written by egui-clicket. Each numbered directory is one ticket:
 
-- `ticket.toml`: the comment, the clicked elements and the source lines that created them
+- `ticket.toml`: the comment, the clicked elements and the source lines that created them,
+  and under `context` what the app knew at that moment, such as the end of its log
 - `element.png`, `window.png`: screenshots, if one could be taken
 
 ## Working through tickets

@@ -41,6 +41,9 @@ struct Harness {
     name_rect: Rect,
     copied: Option<String>,
     accessibility: Option<egui::accesskit::TreeUpdate>,
+    /// What the app adds to a ticket, and how often it was asked.
+    context: Vec<(&'static str, String)>,
+    asked: u32,
 }
 
 impl Harness {
@@ -72,6 +75,8 @@ impl Harness {
             name_rect: Rect::NOTHING,
             copied: None,
             accessibility: None,
+            context: Vec::new(),
+            asked: 0,
         };
         this.idle(3);
         this
@@ -97,7 +102,10 @@ impl Harness {
         };
         let (ctx, feedback) = (self.ctx.clone(), self.feedback.clone());
         let mut output = ctx.run_ui(input, |ui| {
-            feedback.show(ui.ctx());
+            feedback.show_with(ui.ctx(), || {
+                self.asked += 1;
+                self.context.clone()
+            });
             ui.heading("Settings");
             let save = save_button(ui);
             self.clicked += u32::from(save.clicked());
@@ -311,6 +319,99 @@ fn escape_leaves_everything_untouched() {
     h.click(save, Modifiers::NONE);
     assert_eq!(h.clicked, 1);
     assert!(h.tickets().is_empty());
+}
+
+#[test]
+fn switched_off_it_leaves_everything_to_the_app() {
+    let mut h = Harness::new();
+    let save = h.save_rect.center();
+    let off = |h: &mut Harness| {
+        h.feedback.set_enabled(&h.ctx, false);
+        h.idle(2);
+        (h.clicked, h.keys) = (0, 0);
+        h.click(save, Modifiers::NONE);
+        h.key(Key::F, Modifiers::COMMAND | Modifiers::SHIFT);
+        h.feedback.start(&h.ctx);
+        h.click(save, Modifiers::NONE);
+        assert_eq!((h.clicked, h.keys), (2, 1), "all of it is for the app");
+        h.feedback.set_enabled(&h.ctx, true);
+        h.idle(2);
+    };
+
+    off(&mut h);
+    // While picking.
+    h.start();
+    h.click(save, Modifiers::SHIFT);
+    off(&mut h);
+    // While waiting for a picture that comes too late.
+    h.screenshots = false;
+    h.start();
+    h.click(save, Modifiers::NONE);
+    h.idle(2);
+    off(&mut h);
+    let late = h.unanswered.take().expect("a screenshot was requested");
+    late.complete(Arc::new(egui::ColorImage::filled(
+        [1600, 1200],
+        egui::Color32::RED,
+    )));
+    h.screenshots = true;
+    // While the dialog is open.
+    h.start();
+    h.click(save, Modifiers::NONE);
+    h.idle(3);
+    h.frame(vec![Event::Text("Half a com".into())]);
+    off(&mut h);
+    assert!(h.tickets().is_empty());
+
+    // Switched on again, nothing is left of all that.
+    h.clicked = 0;
+    h.start();
+    h.click(save, Modifiers::NONE);
+    h.comment("Works again");
+    let (_, ticket) = h.tickets().remove(0);
+    assert_eq!(ticket.comment, "Works again");
+    assert_eq!(ticket.elements.len(), 1);
+    assert_eq!(h.clicked, 0);
+}
+
+#[test]
+fn the_app_adds_what_it_knows_and_people_can_leave_it_out() {
+    let mut h = Harness::new();
+    h.ctx.enable_accesskit();
+    h.idle(1);
+    let save = h.save_rect.center();
+    h.context = vec![
+        ("Camera", "front".into()),
+        ("Log", "opened\nfailed".into()),
+        ("Recording", String::new()),
+    ];
+    h.start();
+    assert_eq!(h.asked, 0, "only asked when something was picked");
+    h.click(save, Modifiers::NONE);
+    h.idle(1);
+    // What the app does afterwards has nothing to do with the ticket.
+    h.context = vec![("Camera", "back".into())];
+    h.idle(3);
+    assert_eq!(h.asked, 1);
+    h.find("front");
+    h.click(h.find("Show 2 lines"), Modifiers::NONE);
+    h.idle(2);
+    h.find("opened\nfailed");
+    h.click(h.find("Camera"), Modifiers::NONE);
+    h.comment("Too dark");
+
+    h.start();
+    h.click(save, Modifiers::NONE);
+    h.comment("Still too dark");
+
+    let tickets = h.tickets();
+    let context = |i: usize| -> Vec<(&str, &str)> {
+        let entries = tickets[i].1.context.iter();
+        entries.map(|e| (&*e.key, &*e.value)).collect()
+    };
+    assert_eq!(tickets[0].1.comment, "Too dark");
+    assert_eq!(context(0), [("Log", "opened\nfailed")]);
+    assert_eq!(context(1), [("Camera", "back")]);
 }
 
 /// egui locks a plugin while its hook runs. If the tool ever drew widgets from
@@ -733,6 +834,33 @@ fn a_ticket_from_before_closing_the_app_is_sent_on_the_next_start() {
     let mut config = Config::new("test", env!("CARGO_MANIFEST_DIR")).for_testers(&url, "pk_1");
     config.output_dir = h.dir.clone();
     h.feedback = Feedback::install(&egui::Context::default(), config);
+    h.idle(1);
+    let (_, second) = server.next();
+    assert_eq!(second["client_id"], first["client_id"]);
+    h.wait_for("sent ticket", || h.tickets()[0].1.sent_to == [url.clone()]);
+}
+
+#[cfg(feature = "webhook")]
+#[test]
+fn switched_off_nothing_is_sent_until_it_is_on_again() {
+    let server = FakeServer::start();
+    let url = format!("{}/tickets", server.url);
+    let mut h = Harness::with(|config| config.for_testers(&url, "pk_1"));
+    h.context = vec![("Camera", "front".into())];
+    h.start();
+    h.click(h.save_rect.center(), Modifiers::NONE);
+    h.comment("Too dark");
+    let (_, first) = server.next();
+    let camera = serde_json::json!([{"key": "Camera", "value": "front"}]);
+    assert_eq!(first["ticket"]["context"], camera);
+
+    h.feedback.set_enabled(&h.ctx, false);
+    server.answer(201, serde_json::json!({}));
+    h.idle(3);
+    std::thread::sleep(Duration::from_millis(300));
+    assert!(server.requests.try_recv().is_err(), "sent while off");
+
+    h.feedback.set_enabled(&h.ctx, true);
     h.idle(1);
     let (_, second) = server.next();
     assert_eq!(second["client_id"], first["client_id"]);

@@ -95,37 +95,64 @@ pub(crate) fn mark_read(dir: &Path) -> Result<(), String> {
 
 /// The thread that does the work. Dropping it lets a ticket on its way finish.
 pub(crate) struct Courier {
+    /// `None` once it was stopped.
     wake: Option<Sender<()>>,
-    closing: Arc<AtomicBool>,
-    stopped: Receiver<()>,
+    signals: Arc<Signals>,
+    /// Disconnects when the thread ends.
+    ended: Option<Receiver<()>>,
+}
+
+#[derive(Default)]
+struct Signals {
+    /// The app is closing: only send what was just written.
+    closing: AtomicBool,
+    /// Start nothing new at all.
+    stopped: AtomicBool,
 }
 
 impl Courier {
+    /// Begins once `previous` has ended, so the two never send the same ticket.
     /// `report` gets every message meant for the person in front of the app.
     pub fn start(
         store: Store,
         config: &WebhookConfig,
+        previous: Option<Self>,
         report: impl Fn(Result<String, String>) + Send + 'static,
     ) -> Self {
         let (wake, woken) = channel();
-        let (running, stopped) = channel();
-        let closing = Arc::new(AtomicBool::new(false));
+        let (running, ended) = channel();
+        let signals = Arc::new(Signals::default());
+        let previous = previous.and_then(|mut p| p.ended.take());
         let round = Round {
             store,
             server: Server::new(config),
             recipient: config.recipient(),
-            closing: Arc::clone(&closing),
+            signals: Arc::clone(&signals),
             report: Box::new(report),
         };
         std::thread::spawn(move || {
             let _running = running;
+            if let Some(previous) = previous {
+                let _ = previous.recv();
+            }
             round.repeat(&woken);
         });
         Self {
             wake: Some(wake),
-            closing,
-            stopped,
+            signals,
+            ended: Some(ended),
         }
+    }
+
+    /// End the thread without waiting for it. A ticket on its way still finishes.
+    pub fn stop(&mut self) {
+        self.signals.stopped.store(true, Ordering::Relaxed);
+        self.signals.closing.store(true, Ordering::Relaxed);
+        self.wake = None;
+    }
+
+    pub fn is_stopped(&self) -> bool {
+        self.wake.is_none()
     }
 
     /// Anything sent here makes the thread look for new tickets and answers.
@@ -136,9 +163,11 @@ impl Courier {
 
 impl Drop for Courier {
     fn drop(&mut self) {
-        self.closing.store(true, Ordering::Relaxed);
+        self.signals.closing.store(true, Ordering::Relaxed);
         self.wake = None;
-        let _ = self.stopped.recv_timeout(LAST_CHANCE);
+        if let Some(ended) = &self.ended {
+            let _ = ended.recv_timeout(LAST_CHANCE);
+        }
     }
 }
 
@@ -146,7 +175,7 @@ struct Round {
     store: Store,
     server: Server,
     recipient: String,
-    closing: Arc<AtomicBool>,
+    signals: Arc<Signals>,
     report: Box<dyn Fn(Result<String, String>) + Send>,
 }
 
@@ -200,12 +229,15 @@ impl Round {
             })
             .collect();
         for (dir, ticket, delivery) in tickets.iter().filter(|(_, _, d)| !d.sent) {
+            if self.signals.stopped.load(Ordering::Relaxed) {
+                return true;
+            }
             if !self.send(dir, ticket, delivery) {
                 return false;
             }
         }
         for (dir, ticket, delivery) in tickets.iter().filter(|(_, _, d)| d.sent) {
-            if self.closing.load(Ordering::Relaxed) {
+            if self.signals.closing.load(Ordering::Relaxed) {
                 break;
             }
             if (finished_too || ticket.status.is_open()) && !self.ask(dir, ticket, delivery) {
@@ -295,5 +327,29 @@ impl Round {
             Err(e) => (self.report)(Err(e)),
         }
         true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_stopped_thread_ends_and_the_next_one_waits_for_it() {
+        let start = |previous| {
+            let store = Store::new("does-not-exist");
+            Courier::start(store, &WebhookConfig::default(), previous, |_| {})
+        };
+        let ended = |courier: &Courier, wait| {
+            courier.ended.as_ref().unwrap().recv_timeout(wait)
+                == Err(RecvTimeoutError::Disconnected)
+        };
+        let mut first = start(None);
+        assert!(!first.is_stopped() && !ended(&first, Duration::from_millis(50)));
+        first.stop();
+        assert!(first.is_stopped() && ended(&first, Duration::from_secs(20)));
+        let mut second = start(Some(first));
+        second.stop();
+        assert!(ended(&second, Duration::from_secs(20)));
     }
 }
