@@ -7,7 +7,10 @@
     "html_handling": "force-trailing-slash",
     "not_found_handling": "404-page"
   },
-  "routes": [{ "pattern": "clicket.dev", "custom_domain": true }],
+  "routes": [
+    { "pattern": "clicket.dev", "custom_domain": true },
+    { "pattern": "www.clicket.dev", "custom_domain": true }
+  ],
   // The site is only complete with the variables of the real build.
   "workers_dev": false,
   "preview_urls": false
