@@ -63,12 +63,20 @@ interface Host {
 /** Company that serves the website, see `wrangler.jsonc`. */
 export const websiteHost = "Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA";
 
+/** How long something that was deleted stays in the backups, see "Back up" in the server's README. */
+export const backupDays = 30;
+
 /** Companies that run the inbox. */
 export const inboxHosts: Host[] = [
   {
     name: "Heroku (Salesforce, Inc., 415 Mission Street, San Francisco, CA 94105, USA)",
-    en: "runs the server and the database in the European Union. It keeps logs with IP addresses for up to a week, and deletes a database within 30 days after we close it.",
-    de: "betreibt Server und Datenbank in der Europäischen Union. Protokolle mit IP-Adressen bleiben dort höchstens eine Woche, eine Datenbank wird innerhalb von 30 Tagen gelöscht, nachdem wir sie schließen.",
+    en: "runs the server and the database in the European Union. It processes your IP address when you open the inbox or your app sends a ticket, to answer and to keep the service secure (Art. 6(1)(f) GDPR). It keeps logs with IP addresses for up to a week, and deletes a database within 30 days after we close it.",
+    de: "betreibt Server und Datenbank in der Europäischen Union und verarbeitet deine IP-Adresse, wenn du den Posteingang öffnest oder deine App ein Ticket schickt, um zu antworten und den Dienst sicher zu betreiben (Art. 6 Abs. 1 lit. f DSGVO). Protokolle mit IP-Adressen bleiben dort höchstens eine Woche, eine Datenbank wird innerhalb von 30 Tagen gelöscht, nachdem wir sie schließen.",
+  },
+  {
+    name: websiteHost,
+    en: "stores the daily backups of the inbox in the European Union. We encrypt them before they get there, and Cloudflare does not have the key.",
+    de: "speichert die täglichen Sicherungen des Posteingangs in der Europäischen Union. Wir verschlüsseln sie vorher, und Cloudflare hat den Schlüssel nicht.",
   },
 ];
 

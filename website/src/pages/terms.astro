@@ -1,7 +1,7 @@
 ---
 import Operator from "../components/Operator.astro";
 import Text from "../layouts/Text.astro";
-import { inboxHosts, operator, quota, site, termsDate } from "../site";
+import { backupDays, inboxHosts, operator, quota, site, termsDate } from "../site";
 
 const { email } = operator;
 const processors = inboxHosts.map((host) => host.name);
@@ -46,8 +46,9 @@ const transferClauses = "https://eur-lex.europa.eu/eli/dec_impl/2021/914/oj";
       create a team for a company, you must be allowed to agree to these terms for it.
     </li>
     <li>
-      Tell your testers what a ticket contains and that it is sent to you. Don't collect data that
-      needs special protection, such as health data, passwords or card numbers.
+      Tell your testers what a ticket contains, also what your app adds to it, and that it is sent to
+      you. Don't collect data that needs special protection, such as health data, passwords or card
+      numbers.
     </li>
     <li>Don't store anything illegal, and don't attack or overload the inbox or get around its limits.</li>
   </ul>
@@ -78,11 +79,12 @@ const transferClauses = "https://eur-lex.europa.eu/eli/dec_impl/2021/914/oj";
   <p>
     If you tell us that you are moving, we help you and finish our part within 30 days. After that you can
     still download your tickets for at least 30 days, unless you delete them earlier. Then we delete them.
+    Encrypted backups keep them for up to {backupDays} days more.
   </p>
   <p>
-    The server and the database are in the European Union. The company that runs them for us is based in the
-    USA, so US law can apply to it as well. Connections are encrypted, and our contract with it covers what it
-    does when an authority asks for data.
+    The server, the database and the backups are in the European Union. The companies that run them for us are
+    based in the USA, so US law can apply to them as well. Connections and backups are encrypted, and our
+    contracts cover what these companies do when an authority asks for data.
   </p>
 
   <h2>Changes and ending</h2>
@@ -141,7 +143,8 @@ const transferClauses = "https://eur-lex.europa.eu/eli/dec_impl/2021/914/oj";
       </tr>
       <tr>
         <th>Which data</th>
-        <td>Comments, pictures of parts of your app, texts next to the element, source lines</td>
+        <td>Comments, pictures of parts of your app, texts next to the element, source lines, and what your
+          app adds</td>
       </tr>
       <tr>
         <th>Sensitive data</th>
@@ -155,14 +158,14 @@ const transferClauses = "https://eur-lex.europa.eu/eli/dec_impl/2021/914/oj";
         <th>How long</th>
         <td>
           Until you delete them. Closed tickets are deleted 90 days after their last change, or after
-          the time you set for the project
+          the time you set for the project. Encrypted backups keep them for up to {backupDays} days more
         </td>
       </tr>
       <tr>
         <th>Other processors</th>
         <td>
-          You agree to these: {processors.join("; ")}. It stores the tickets on servers in the European Union for
-          as long as we do. We tell you by e-mail at least 14 days before we add or replace one, and you
+          You agree to these: {processors.join("; ")}. The first runs the server and the database, the second
+          stores encrypted backups, both in the European Union and for as long as we store the tickets. We tell you by e-mail at least 14 days before we add or replace one, and you
           can object
         </td>
       </tr>

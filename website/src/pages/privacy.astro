@@ -1,7 +1,7 @@
 ---
 import Operator from "../components/Operator.astro";
 import Text from "../layouts/Text.astro";
-import { inboxHosts, site, websiteHost } from "../site";
+import { backupDays, inboxHosts, site, websiteHost } from "../site";
 ---
 
 <Text title="Privacy" description={`What the ${site.name} website and library do with data.`}>
@@ -37,7 +37,7 @@ import { inboxHosts, site, websiteHost } from "../site";
   <p>
     <b>Your account.</b> We store your e-mail address and your teams, for as long as you have the
     account. Without the address you cannot sign in. The legal basis is our contract with you (Art.
-    6(1)(b) GDPR). The others in your team see your address. If somebody
+    6(1)(b) GDPR). The others in your team see your address, also next to tokens you made. If somebody
     adds you to a team, we have your address from them.
   </p>
   <p>
@@ -60,7 +60,7 @@ import { inboxHosts, site, websiteHost } from "../site";
   </p>
   <p>
     <b>Tickets.</b> They contain what testers wrote, a picture of part of the app, texts next to the
-    element and source lines. The team that owns the project decides what is collected and is
+    element, source lines, and details that the app adds, such as its mode or part of a log. The team that owns the project decides what is collected and is
     responsible for it. We process tickets only on its behalf, under a
     <a href="/terms/#data-processing">data processing agreement</a>. If you sent a ticket and want to
     see or delete it, ask the makers of the app. We help them with it. We don't pass tickets on to GitHub
@@ -68,11 +68,12 @@ import { inboxHosts, site, websiteHost } from "../site";
   </p>
   <p>
     <b>Deleting.</b> You can delete tickets, projects, your team and your account yourself at any time.
-    Closed tickets are deleted 90 days after their last change, or after the time the team has set.
+    Closed tickets are deleted 90 days after their last change, or after the time the team has set. What is
+    deleted stays in our encrypted backups for up to {backupDays} days more. We need them if the database gets lost.
   </p>
   <p>
-    <b>Who helps us.</b> These companies work on our behalf. They process your IP address when you open
-    the inbox or your app sends a ticket, to answer it and to keep the service secure (Art. 6(1)(f) GDPR).
+    <b>Who helps us.</b> These companies work on our behalf. The server itself uses your IP address only to slow down
+    whoever sends too much, and does not store it.
   </p>
   <ul>
     {inboxHosts.map((host) => <li>{host.name} {host.en}</li>)}
@@ -153,7 +154,7 @@ import { inboxHosts, site, websiteHost } from "../site";
     <p>
       <b>Dein Konto.</b> Wir speichern deine E-Mail-Adresse und deine Teams, solange du das Konto hast.
       Ohne die Adresse kannst du dich nicht anmelden. Rechtsgrundlage ist unser Vertrag mit dir (Art. 6
-      Abs. 1 lit. b DSGVO). Die anderen in deinem Team sehen deine Adresse. Nimmt dich
+      Abs. 1 lit. b DSGVO). Die anderen in deinem Team sehen deine Adresse, auch bei Tokens, die du angelegt hast. Nimmt dich
       jemand in ein Team auf, haben wir deine Adresse von dieser Person.
     </p>
     <p>
@@ -177,7 +178,8 @@ import { inboxHosts, site, websiteHost } from "../site";
     </p>
     <p>
       <b>Tickets.</b> Sie enthalten, was Tester schreiben, ein Bild von einem Teil der App, Texte neben dem
-      Element und Codezeilen. Das Team, dem das Projekt gehört, entscheidet, was gesammelt wird, und ist
+      Element, Codezeilen und Angaben, die die App hinzufügt, zum Beispiel ihren Modus oder einen Teil eines
+      Protokolls. Das Team, dem das Projekt gehört, entscheidet, was gesammelt wird, und ist
       dafür verantwortlich. Wir verarbeiten Tickets nur in seinem Auftrag, auf Grundlage eines
       <a href="/terms/#data-processing">Vertrags zur Auftragsverarbeitung</a> (auf Englisch). Hast du ein
       Ticket geschickt und möchtest es einsehen oder löschen lassen, wende dich an die Anbieter der App. Wir
@@ -187,12 +189,12 @@ import { inboxHosts, site, websiteHost } from "../site";
     <p>
       <b>Löschen.</b> Tickets, Projekte, dein Team und dein Konto kannst du jederzeit selbst löschen.
       Geschlossene Tickets werden 90 Tage nach der letzten Änderung gelöscht oder nach der Zeit, die das
-      Team eingestellt hat.
+      Team eingestellt hat. Gelöschtes bleibt noch bis zu {backupDays} Tage in unseren verschlüsselten Sicherungen.
+      Wir brauchen sie, falls die Datenbank verloren geht.
     </p>
     <p>
-      <b>Wer uns hilft.</b> Diese Unternehmen arbeiten in unserem Auftrag. Sie verarbeiten deine IP-Adresse,
-      wenn du den Posteingang öffnest oder deine App ein Ticket schickt, um die Anfrage zu beantworten und den
-      Dienst sicher zu betreiben (Art. 6 Abs. 1 lit. f DSGVO).
+      <b>Wer uns hilft.</b> Diese Unternehmen arbeiten in unserem Auftrag. Der Server selbst verwendet deine IP-Adresse
+      nur, um zu viele Anfragen zu bremsen, und speichert sie nicht.
     </p>
     <ul>
       {inboxHosts.map((host) => <li>{host.name} {host.de}</li>)}
