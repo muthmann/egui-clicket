@@ -23,7 +23,8 @@ A ticket holds the comment, the element, texts next to it, its source line and a
 the window around it. Tell your testers that such a picture is sent, because it can show their data.
 
 To add somebody to your team, enter an e-mail address they have confirmed on GitHub, and tell them to sign
-in. Everybody in the team sees and changes everything in it.
+in. Everybody in the team reads, answers, releases and deletes tickets. Only owners manage projects and
+people. Whoever creates the team is its owner and can make others owners too.
 
 ## Move a ticket to GitHub or GitLab
 
@@ -38,13 +39,17 @@ An agent sees a ticket only after somebody in your team has released it. Read it
 its text, and it could try to mislead your agent. The agent reads and answers released tickets with a
 token of your team.
 
-## When a project is full
+## When your team has no room left
 
-It takes no new tickets until you delete some. A ticket it refuses stays on the tester's computer.
+Tickets and storage count for all projects of your team together, and closed tickets count until they are
+deleted. Without room there are no new tickets until you delete some, in any project. A ticket the inbox
+refuses stays on the tester's computer.
 
 ## Take your tickets with you, or delete them
 
-The setup page has a download with all tickets of the project as JSON, without the pictures.
+The setup page has a download with all tickets of the project: a ZIP file with the texts as JSON and the
+pictures.
 
 You can delete a ticket, a project, the team or your account at any time. Closed tickets are deleted 90
-days after their last change. You can set between 1 and 3,650 days for each project.
+days after their last change. You can set between 1 and 3,650 days for each project. Encrypted backups keep
+what was deleted for up to 30 days more.
