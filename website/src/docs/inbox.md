@@ -38,8 +38,27 @@ that link.
 ## Coding agents
 
 An agent sees a ticket only after somebody in your team has released it. Read it first: a stranger wrote
-its text, and it could try to mislead your agent. The agent reads and answers released tickets with a
-token of your team.
+its text, and it could try to mislead your agent.
+
+The agent gets the released tickets with a token of your team, fixes them in your code, and answers your
+testers:
+
+1. On the page of your team, under **Access for coding agents**, create a token. It is shown once.
+2. Set it where your agent runs, then start the agent in the same terminal:
+
+   ```sh
+   export CLICKET_TOKEN=ct_…
+   ```
+
+   In PowerShell that is `$env:CLICKET_TOKEN = "ct_…"`. Do not paste the token into the chat, and keep it out of
+   your code. Whoever has it can read and answer all released tickets of your team.
+
+3. Open a ticket, read it, and choose **Release to agents**.
+4. Choose **Copy for agent** next to the token and give your agent this text. It says where the tickets are, how
+   to find the code, and how to answer.
+
+Your testers see the status and the answer in the app. The page of your team says when a token was last used,
+and you can revoke it there.
 
 ## When your team has no room left
 

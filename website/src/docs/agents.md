@@ -64,4 +64,4 @@ without being asked.
 
 Only the key of the project you chose. It can add tickets and cannot read any. It is part of every app you
 ship, so it may be in your repository. The command never signs in, and your agent cannot see your inbox. To let
-it work on tickets, [release them one by one](/docs/inbox/#coding-agents).
+it work on tickets, it needs [a token](/docs/inbox/#coding-agents).
