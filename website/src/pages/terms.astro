@@ -1,11 +1,12 @@
 ---
 import Operator from "../components/Operator.astro";
 import Text from "../layouts/Text.astro";
-import { inboxHosts, operator, quota, site, termsDate } from "../site";
+import { backupDays, inboxHosts, operator, quota, site, termsDate } from "../site";
 
 const { email } = operator;
 const processors = inboxHosts.map((host) => host.name);
 const clauses = "https://eur-lex.europa.eu/eli/dec_impl/2021/915/oj";
+const transferClauses = "https://eur-lex.europa.eu/eli/dec_impl/2021/914/oj";
 ---
 
 <Text title="Terms" description={`The rules for the free ${site.name} inbox, and the data processing agreement for teams.`}>
@@ -27,10 +28,10 @@ const clauses = "https://eur-lex.europa.eu/eli/dec_impl/2021/915/oj";
 
   <h2>What you get</h2>
   <p>
-    The inbox is free. A team gets {quota.projects === 1 ? "one project" : `${quota.projects} projects`}
-    with up to {quota.tickets} tickets at a time, and up to {quota.people} people. Everybody can create
-    one team and be invited to others. If we ever offer
-    something paid, you decide whether you want it. Nothing you use for free turns into a subscription.
+    The inbox is free. A team gets {quota.projects} projects and {quota.people} people. All its projects
+    together can hold {quota.tickets} tickets with up to {quota.megabytes} MB at a time. Closed tickets count
+    until they are deleted. Everybody can create one team and be invited to others. While
+    there is no room for more accounts, we don't take new ones. If we ever offer something paid, you decide whether you want it. Nothing you use for free turns into a subscription.
   </p>
   <p>
     One person runs the inbox. It can be unavailable, and we can't promise that nothing gets lost.
@@ -40,10 +41,14 @@ const clauses = "https://eur-lex.europa.eu/eli/dec_impl/2021/915/oj";
   <h2>What we ask of you</h2>
   <ul>
     <li>Keep your team tokens to yourself.</li>
-    <li>Be at least 16 years old.</li>
     <li>
-      Tell your testers what a ticket contains and that it is sent to you. Don't collect data that
-      needs special protection, such as health data, passwords or card numbers.
+      Be at least 16 years old. If you are not of age where you live, your parents must agree. If you
+      create a team for a company, you must be allowed to agree to these terms for it.
+    </li>
+    <li>
+      Tell your testers what a ticket contains, also what your app adds to it, and that it is sent to
+      you. Don't collect data that needs special protection, such as health data, passwords or card
+      numbers.
     </li>
     <li>Don't store anything illegal, and don't attack or overload the inbox or get around its limits.</li>
   </ul>
@@ -51,19 +56,47 @@ const clauses = "https://eur-lex.europa.eu/eli/dec_impl/2021/915/oj";
     Your tickets stay yours. We use them only to run the inbox for you.
   </p>
 
-  <h2>Reporting illegal content</h2>
+  <h2>Illegal content</h2>
   <p>
-    {email ? <>Write to <a href={`mailto:${email}`}>{email}</a></> : "Write to the address above"}
-    in English or German. Say where the content is and why you think it is illegal. This is also the
-    contact for authorities. A person looks at every report. If we remove something or block a team,
-    we tell the people concerned why, and they can object by answering.
+    We don't look through tickets and use no automatic filters. If we learn of something that is illegal or
+    breaks these terms, a person decides whether to remove it or block the team. We tell the people
+    concerned what we did and why. They can object by answering, and can go to court.
+  </p>
+  <p>
+    To report something,
+    {email ? <>write to <a href={`mailto:${email}`}>{email}</a></> : "write to the address above"}
+    in English or German. Say where the content is, why you think it is illegal and how we can reach
+    you. We confirm that we got your report and tell you what we decided. Authorities and users reach us
+    at the same address.
   </p>
 
-  <h2>Ending it</h2>
+  <h2>Moving away</h2>
   <p>
-    You can delete your team or your account at any time. We can end the inbox or change these terms,
-    and tell you by e-mail at least 30 days before, so that you can take your tickets with you. If
-    somebody breaks these terms badly, we can block their team at once.
+    You can take your tickets to another service or your own computer at any time, without notice and for
+    free. The setup page of a project has a download with all its tickets: the texts as JSON, and the
+    pictures. You don't get what only the inbox needs, such as the hashes of tokens.
+  </p>
+  <p>
+    If you tell us that you are moving, we help you and finish our part within 30 days. After that you can
+    still download your tickets for at least 30 days, unless you delete them earlier. Then we delete them.
+    Encrypted backups keep them for up to {backupDays} days more.
+  </p>
+  <p>
+    The server, the database and the backups are in the European Union. The companies that run them for us are
+    based in the USA, so US law can apply to them as well. Connections and backups are encrypted, and our
+    contracts cover what these companies do when an authority asks for data.
+  </p>
+
+  <h2>Changes and ending</h2>
+  <p>
+    You can delete your team or your account at any time. We can end the inbox, and tell you by e-mail at
+    least 30 days before, so that you can take your tickets with you. If somebody breaks these terms
+    badly, we can block their team at once.
+  </p>
+  <p>
+    If we want to change these terms, we send you the new ones by e-mail at least 30 days before. They
+    apply to you once you accept them by signing in again. If you don't accept them, we can end your account
+    with the same notice.
   </p>
 
   <h2>Liability</h2>
@@ -85,18 +118,33 @@ const clauses = "https://eur-lex.europa.eu/eli/dec_impl/2021/915/oj";
     Your team decides which tickets it collects. We store them on its behalf. For this, the
     <a href={clauses}>standard contractual clauses of the European Commission</a> between controllers
     and processors (Decision (EU) 2021/915) are part of these terms, with the choices for the GDPR.
-    Your team is the controller, we are the processor. You need not sign anything. The clauses win
-    where the rest of these terms says something else.
+    Your team is the controller, we are the processor. You need not sign anything: they apply from the
+    moment you accept these terms. We use general authorisation for other processors (Clause 7.7, option 2) and
+    leave out the optional Clause 5. The clauses win where the rest of these terms says something else.
+  </p>
+  <p>
+    Is your team outside the European Economic Area, in a country whose protection the European Commission
+    has not recognised as adequate? Then its <a href={transferClauses}>clauses for transfers</a> (Decision
+    (EU) 2021/914, Module Four) apply too, for the tickets you open or download. Optional parts are left out, German law applies and German courts
+    decide. This table describes both agreements.
   </p>
   <table>
     <tbody>
+      <tr>
+        <th>Parties</th>
+        <td>
+          Your team, reached at the e-mail address of whoever created it, and the person named at the top
+          of this page
+        </td>
+      </tr>
       <tr>
         <th>Whose data</th>
         <td>People who test your app, and people whose data is visible in it</td>
       </tr>
       <tr>
         <th>Which data</th>
-        <td>Comments, pictures of parts of your app, texts next to the element, source lines</td>
+        <td>Comments, pictures of parts of your app, texts next to the element, source lines, and what your
+          app adds</td>
       </tr>
       <tr>
         <th>Sensitive data</th>
@@ -110,14 +158,15 @@ const clauses = "https://eur-lex.europa.eu/eli/dec_impl/2021/915/oj";
         <th>How long</th>
         <td>
           Until you delete them. Closed tickets are deleted 90 days after their last change, or after
-          the time you set for the project
+          the time you set for the project. Encrypted backups keep them for up to {backupDays} days more
         </td>
       </tr>
       <tr>
         <th>Other processors</th>
         <td>
-          You agree to these: {processors.join("; ")}. We tell you by e-mail at least 14 days
-          before we add or replace one, and you can object
+          You agree to these: {processors.join("; ")}. The first runs the server and the database, the second
+          stores encrypted backups, both in the European Union and for as long as we store the tickets. We tell you by e-mail at least 14 days before we add or replace one, and you
+          can object
         </td>
       </tr>
       <tr>
@@ -126,6 +175,13 @@ const clauses = "https://eur-lex.europa.eu/eli/dec_impl/2021/915/oj";
           Encrypted connections. The database keeps teams apart, not only the program. Sessions
           and team tokens are stored only as hashes. A project key can add tickets but not
           read them. Coding agents see only tickets your team has released
+        </td>
+      </tr>
+      <tr>
+        <th>Our help</th>
+        <td>
+          You can read, export and delete tickets yourself when somebody asks for their data. We answer your
+          questions, and tell you by e-mail without undue delay if tickets of yours were exposed or lost
         </td>
       </tr>
     </tbody>
